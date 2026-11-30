@@ -18,6 +18,7 @@ import {
   RotateCcw,
   Bell,
   AlertTriangle,
+  Edit2,
 } from 'lucide-react';
 import { Storage } from '../services/storage';
 import { formatCurrency, formatDate } from '../services/pdfService';
@@ -210,47 +211,65 @@ export const getLoanDueDetails = (loan, loanPayments = []) => {
     }
   } else {
     // Monthly reminder
-    if (!dueDay || dueDay < 1 || dueDay > 31) {
-      const sDate = loan.startDate || loan.createdAt;
-      dueDay = sDate ? new Date(sDate).getDate() : 1;
-    }
+    const sDate = loan.startDate ? new Date(loan.startDate) : (loan.createdAt ? new Date(loan.createdAt) : now);
+    const startMidnight = new Date(sDate.getFullYear(), sDate.getMonth(), sDate.getDate());
 
-    const thisMonthStart = new Date(currentYear, currentMonth, 1);
-    const hasPaidThisMonth = loanPayments.some((pmt) => {
-      if (!pmt.date) return false;
-      const pDate = new Date(pmt.date);
-      return (
-        pDate >= thisMonthStart &&
-        (Number(pmt.interestAmount) > 0 || Number(pmt.principalRepaid) > 0)
-      );
-    });
+    if (!dueDay || dueDay < 1 || dueDay > 31) {
+      dueDay = !isNaN(sDate.getTime()) ? sDate.getDate() : 1;
+    }
 
     const getDaysInMonth = (y, m) => new Date(y, m + 1, 0).getDate();
 
     let targetYear = currentYear;
     let targetMonth = currentMonth;
+    let maxDay = getDaysInMonth(targetYear, targetMonth);
+    let targetDay = Math.min(dueDay, maxDay);
+    let candidate = new Date(targetYear, targetMonth, targetDay);
 
-    if (hasPaidThisMonth) {
+    // If candidate due date is before or equal to loan start date, the first due date must be next month!
+    if (candidate <= startMidnight) {
       targetMonth += 1;
       if (targetMonth > 11) {
         targetMonth = 0;
         targetYear += 1;
       }
+      maxDay = getDaysInMonth(targetYear, targetMonth);
+      targetDay = Math.min(dueDay, maxDay);
+      candidate = new Date(targetYear, targetMonth, targetDay);
     }
 
-    const maxDay = getDaysInMonth(targetYear, targetMonth);
-    const targetDay = Math.min(dueDay, maxDay);
-    nextDueDateObj = new Date(targetYear, targetMonth, targetDay);
+    // Check if interest was paid for this monthly cycle
+    const cycleStart = new Date(candidate.getFullYear(), candidate.getMonth() - 1, targetDay);
+    const hasPaidThisCycle = loanPayments.some((pmt) => {
+      if (!pmt.date) return false;
+      const pDate = new Date(pmt.date);
+      return (
+        pDate >= cycleStart &&
+        (Number(pmt.interestAmount) > 0 || Number(pmt.principalRepaid) > 0)
+      );
+    });
 
+    if (hasPaidThisCycle) {
+      targetMonth += 1;
+      if (targetMonth > 11) {
+        targetMonth = 0;
+        targetYear += 1;
+      }
+      maxDay = getDaysInMonth(targetYear, targetMonth);
+      targetDay = Math.min(dueDay, maxDay);
+      candidate = new Date(targetYear, targetMonth, targetDay);
+    }
+
+    nextDueDateObj = candidate;
     const diffMs = nextDueDateObj.getTime() - todayMidnight.getTime();
     diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
-    isOverdue = !hasPaidThisMonth && diffDays < 0;
-    isDueToday = !hasPaidThisMonth && diffDays === 0;
+    isOverdue = !hasPaidThisCycle && diffDays < 0;
+    isDueToday = !hasPaidThisCycle && diffDays === 0;
 
-    const yyyy = targetYear;
-    const mm = String(targetMonth + 1).padStart(2, '0');
-    const dd = String(targetDay).padStart(2, '0');
+    const yyyy = nextDueDateObj.getFullYear();
+    const mm = String(nextDueDateObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(nextDueDateObj.getDate()).padStart(2, '0');
     nextDueDateStr = `${yyyy}-${mm}-${dd}`;
 
     if (isOverdue) {
@@ -264,8 +283,9 @@ export const getLoanDueDetails = (loan, loanPayments = []) => {
     }
   }
 
-  // 10 days before reminder: strictly within 0 to 10 days before due date (NOT overdue loans)
+  // Reminder Alert: triggers when remindMe is enabled, not closed, AND (diffDays 0-10 OR overdue!)
   const isDueSoon = remindMe && !isClosed && diffDays >= 0 && diffDays <= 10;
+  const isAlertActive = remindMe && !isClosed && (isDueSoon || isOverdue);
 
   return {
     remindMe,
@@ -276,6 +296,7 @@ export const getLoanDueDetails = (loan, loanPayments = []) => {
     nextDueDateFormatted: formatDate(nextDueDateStr),
     daysRemaining: diffDays,
     isDueSoon,
+    isAlertActive,
     isOverdue,
     isDueToday,
     statusText,
@@ -302,6 +323,7 @@ export default function InterestTab({
   const payments = externalPayments || internalPayments;
 
   const [isAddingLoan, setIsAddingLoan] = useState(false);
+  const [editingLoanId, setEditingLoanId] = useState(null);
   const [isAddingPayment, setIsAddingPayment] = useState(false);
   const [toast, setToast] = useState('');
   const [loanFilter, setLoanFilter] = useState('ALL'); // 'ALL' | 'ACTIVE' | 'CLOSED'
@@ -379,7 +401,7 @@ export default function InterestTab({
     };
   }, [loans, payments]);
 
-  // Upcoming due loans within 10 days (ONLY if remindMe option is enabled)
+  // Upcoming due loans within 10 days or overdue (ONLY if remindMe option is enabled)
   const dueSoonLoans = useMemo(() => {
     return loans
       .map((l) => {
@@ -387,11 +409,38 @@ export default function InterestTab({
         const dueInfo = getLoanDueDetails(l, loanPmts);
         return { loan: l, ...dueInfo };
       })
-      .filter((item) => item.isDueSoon)
+      .filter((item) => item.isAlertActive || item.isDueSoon || item.isOverdue)
       .sort((a, b) => a.daysRemaining - b.daysRemaining);
   }, [loans, payments]);
 
-  // Handle Save New Loan
+  // Start editing an existing loan
+  const handleStartEditLoan = (loan) => {
+    setEditingLoanId(loan.id);
+    setLenderName(loan.lenderName || '');
+    setLenderPhone(loan.lenderPhone || '');
+    setPrincipalAmount(String(loan.principalAmount || ''));
+    setInterestRate(String(loan.interestRate || ''));
+    setLoanStartDate(loan.startDate || new Date().toISOString().split('T')[0]);
+    setLoanDueDay(loan.dueDay || (loan.startDate ? new Date(loan.startDate).getDate() : 1));
+    setLoanRemindMe(Boolean(loan.remindMe));
+    setLoanReminderFrequency(loan.reminderFrequency || 'MONTHLY');
+    setLoanNotes(loan.notes || '');
+    setIsAddingLoan(true);
+    setIsAddingPayment(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCancelLoanForm = () => {
+    setEditingLoanId(null);
+    setLenderName('');
+    setLenderPhone('');
+    setPrincipalAmount('');
+    setLoanNotes('');
+    setLoanReminderFrequency('MONTHLY');
+    setIsAddingLoan(false);
+  };
+
+  // Handle Save New or Edited Loan
   const handleSaveLoan = (e) => {
     e.preventDefault();
     const numP = Number(principalAmount);
@@ -408,6 +457,36 @@ export default function InterestTab({
 
     const defaultDay = loanStartDate ? new Date(loanStartDate).getDate() : 1;
     const finalDueDay = Number(loanDueDay) >= 1 && Number(loanDueDay) <= 31 ? Number(loanDueDay) : defaultDay;
+
+    if (editingLoanId) {
+      const existing = loans.find((l) => l.id === editingLoanId);
+      const updatedLoan = {
+        ...existing,
+        lenderName: lenderName.trim(),
+        lenderPhone: lenderPhone.trim(),
+        principalAmount: numP,
+        interestRate: numRate,
+        monthlyInterest: (numP * numRate) / 100,
+        startDate: loanStartDate,
+        dueDay: finalDueDay,
+        remindMe: Boolean(loanRemindMe),
+        reminderFrequency: loanReminderFrequency,
+        notes: loanNotes.trim(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      if (onSaveLoan) {
+        onSaveLoan(updatedLoan);
+      } else {
+        const updated = loans.map((l) => (l.id === editingLoanId ? updatedLoan : l));
+        setInternalLoans(updated);
+        Storage.saveInterestLoans(updated);
+      }
+
+      showToast('வட்டி கடன் விபரங்கள் புதுப்பிக்கப்பட்டது (Loan updated)!');
+      handleCancelLoanForm();
+      return;
+    }
 
     const newLoan = {
       id: `loan-${Date.now()}`,
@@ -438,12 +517,7 @@ export default function InterestTab({
         ? `New loan saved with 10-day ${loanReminderFrequency === 'ANNUAL' ? 'Annual' : 'Monthly'} reminder enabled!`
         : 'New loan saved successfully!'
     );
-    setLenderName('');
-    setLenderPhone('');
-    setPrincipalAmount('');
-    setLoanNotes('');
-    setLoanReminderFrequency('MONTHLY');
-    setIsAddingLoan(false);
+    handleCancelLoanForm();
   };
 
   // Toggle Reminder Frequency: MONTHLY <-> ANNUAL directly on a loan card
@@ -831,8 +905,17 @@ export default function InterestTab({
           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
             <h4 className="font-black text-slate-800 text-sm flex items-center gap-1.5">
               <Coins className="w-4 h-4 text-amber-600" />
-              Add Borrowed Money on Interest (வட்டி கடன்)
+              {editingLoanId
+                ? 'Edit Borrowed Loan (வட்டி கடன் விபரங்களை திருத்து)'
+                : 'Add Borrowed Money on Interest (வட்டி கடன் சேர்க்க)'}
             </h4>
+            <button
+              type="button"
+              onClick={handleCancelLoanForm}
+              className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -1030,13 +1113,22 @@ export default function InterestTab({
             />
           </div>
 
-          <button
-            type="submit"
-            className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-black text-sm shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all"
-          >
-            <CheckCircle className="w-5 h-5" />
-            <span>SAVE LOAN (கடனை சேமி)</span>
-          </button>
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleCancelLoanForm}
+              className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition-all"
+            >
+              Cancel (ரத்து)
+            </button>
+            <button
+              type="submit"
+              className="flex-[2] py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-black text-sm shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all"
+            >
+              <CheckCircle className="w-5 h-5" />
+              <span>{editingLoanId ? 'UPDATE LOAN (விபரங்களை புதுப்பி)' : 'SAVE LOAN (கடனை சேமி)'}</span>
+            </button>
+          </div>
         </form>
       )}
 
@@ -1077,11 +1169,34 @@ export default function InterestTab({
                 const m = calculateLoanMetrics(l, loanPmts);
                 return (
                   <option key={l.id} value={l.id}>
-                    {m.isClosed ? '✓ [முடிந்தது] ' : ''}{l.lenderName} • Principal: ₹{l.principalAmount} (Monthly: ₹{l.monthlyInterest})
+                    {m.isClosed ? '✓ [முடிந்தது] ' : ''}{l.lenderName} • அசல்: ₹{l.principalAmount} | மீதம்: ₹{m.balancePrincipal} (மாத வட்டி: ₹{l.monthlyInterest})
                   </option>
                 );
               })}
             </select>
+
+            {paymentLoanId && (() => {
+              const selLoan = loans.find((l) => l.id === paymentLoanId);
+              if (!selLoan) return null;
+              const selPmts = payments.filter((p) => p.loanId === paymentLoanId);
+              const selMet = calculateLoanMetrics(selLoan, selPmts);
+              return (
+                <div className="mt-2 p-2 bg-emerald-50 rounded-xl border border-emerald-200 text-xs grid grid-cols-3 gap-1">
+                  <div>
+                    <span className="text-[10px] text-slate-500 block font-semibold">வாங்கிய அசல்:</span>
+                    <span className="font-black text-slate-800">{formatCurrency(selLoan.principalAmount)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-emerald-800 block font-semibold">மீதமுள்ள அசல்:</span>
+                    <span className="font-black text-emerald-700">{formatCurrency(selMet.balancePrincipal)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-red-700 block font-semibold">மாத வட்டி:</span>
+                    <span className="font-black text-red-600">{formatCurrency(selMet.monthlyInterest)}</span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -1269,16 +1384,21 @@ export default function InterestTab({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase block">
-                      {metrics.isClosed ? 'Status' : 'Balance Principal'}
-                    </span>
-                    <span
-                      className={`font-black text-base ${
-                        metrics.isClosed ? 'text-emerald-700' : 'text-amber-900'
-                      }`}
-                    >
-                      {metrics.isClosed ? 'முடிந்தது' : formatCurrency(metrics.balancePrincipal)}
-                    </span>
+                    <div className="text-[11px] text-slate-600 font-bold">
+                      அசல்: <span className="font-black text-slate-900">{formatCurrency(loan.principalAmount)}</span>
+                    </div>
+                    <div className="text-xs mt-0.5">
+                      <span className="text-[10px] text-slate-400 font-bold uppercase block">
+                        {metrics.isClosed ? 'Status' : 'மீதமுள்ள அசல் (Balance)'}
+                      </span>
+                      <span
+                        className={`font-black text-sm ${
+                          metrics.isClosed ? 'text-emerald-700' : 'text-amber-900'
+                        }`}
+                      >
+                        {metrics.isClosed ? 'முடிந்தது' : formatCurrency(metrics.balancePrincipal)}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -1412,14 +1532,25 @@ export default function InterestTab({
 
                 {/* Actions */}
                 <div className="border-t border-slate-100 pt-2 flex items-center justify-between gap-1.5 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteLoan(loan.id)}
-                    className="p-1.5 text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-lg text-xs"
-                    title="Delete Loan"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteLoan(loan.id)}
+                      className="p-1.5 text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-lg text-xs"
+                      title="Delete Loan"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStartEditLoan(loan)}
+                      className="p-1.5 text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded-lg text-xs flex items-center gap-1 font-bold"
+                      title="Edit Loan (கடனை திருத்து)"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                      <span className="text-[10px]">திருத்து</span>
+                    </button>
+                  </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {/* Toggle Closed / Reopen Status */}

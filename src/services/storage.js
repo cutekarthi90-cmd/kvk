@@ -13,6 +13,7 @@ export const STORAGE_KEYS = {
   EXPENSES: 'quickbill_expenses',
   INTEREST_LOANS: 'quickbill_interest_loans',
   INTEREST_PAYMENTS: 'quickbill_interest_payments',
+  VEHICLES: 'quickbill_vehicles',
   FINANCIAL_YEAR: 'quickbill_financial_year',
   DELETED_IDS: 'quickbill_deleted_ids',
   LAST_MODIFIED: 'quickbill_last_modified',
@@ -1405,7 +1406,12 @@ export const Storage = {
       const deleted = Storage.getDeletedIds();
       if (data) {
         const parsed = JSON.parse(data);
-        return parsed.filter((s) => !deleted.includes(s.id));
+        return parsed.filter(
+          (s) =>
+            !deleted.includes(s.id) &&
+            !deleted.includes(s.name) &&
+            !deleted.includes((s.name || '').toLowerCase())
+        );
       }
       return [
         { id: 'sup-1', name: 'Raju Agro Pollachi', phone: '9842112345' },
@@ -1418,6 +1424,22 @@ export const Storage = {
   saveSuppliers: (suppliers) => {
     localStorage.setItem(STORAGE_KEYS.SUPPLIERS, JSON.stringify(suppliers));
     Storage.touchModified();
+  },
+  deleteSupplier: (supplierId, supplierName) => {
+    if (supplierId) Storage.recordDeletedId(supplierId);
+    if (supplierName) {
+      Storage.recordDeletedId(supplierName);
+      Storage.recordDeletedId(supplierName.toLowerCase());
+    }
+    const current = Storage.getSuppliers();
+    const updated = current.filter(
+      (s) =>
+        s.id !== supplierId &&
+        s.name !== supplierName &&
+        (s.name || '').toLowerCase() !== (supplierName || '').toLowerCase()
+    );
+    Storage.saveSuppliers(updated);
+    return updated;
   },
 
   getSupplierPayments: () => {
@@ -1433,6 +1455,72 @@ export const Storage = {
   saveSupplierPayments: (payments) => {
     localStorage.setItem(STORAGE_KEYS.SUPPLIER_PAYMENTS, JSON.stringify(payments));
     Storage.touchModified();
+  },
+
+  // --- VEHICLES MASTER (Insurance, FC, Driving License & GPS TrackoBox) ---
+  getVehicles: () => {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.VEHICLES);
+      let list = data ? JSON.parse(data) : null;
+      if (!list || !Array.isArray(list) || list.length === 0) {
+        list = [
+          {
+            id: 'veh-1',
+            vehicleNumber: 'TN 33 - Van 1',
+            vehicleName: 'மண்டி வேன் 1 (Bolero / Pickup)',
+            driverName: 'சுரேஷ் (Driver)',
+            driverPhone: '9715422499',
+            insuranceExpiry: '',
+            fcExpiry: '',
+            driverDlExpiry: '',
+            dlPhoto: '',
+            notes: 'TrackoBox GPS: Suresh Jana Ref',
+            createdAt: '2026-11-24T10:00:00.000Z',
+          },
+          {
+            id: 'veh-2',
+            vehicleNumber: 'TN 33 - Van 2',
+            vehicleName: 'மண்டி வேன் 2 (Mandi Van)',
+            driverName: '',
+            driverPhone: '',
+            insuranceExpiry: '',
+            fcExpiry: '',
+            driverDlExpiry: '',
+            dlPhoto: '',
+            notes: 'TrackoBox GPS: Suresh Jana Ref',
+            createdAt: '2026-11-24T10:00:00.000Z',
+          },
+          {
+            id: 'veh-3',
+            vehicleNumber: 'TN 33 - Lorry 3',
+            vehicleName: 'மண்டி லாரி 3 (Lorry)',
+            driverName: '',
+            driverPhone: '',
+            insuranceExpiry: '',
+            fcExpiry: '',
+            driverDlExpiry: '',
+            dlPhoto: '',
+            notes: 'TrackoBox GPS: Suresh Jana Ref',
+            createdAt: '2026-11-24T10:00:00.000Z',
+          },
+        ];
+        Storage.saveVehicles(list);
+      }
+      const deleted = Storage.getDeletedIds();
+      return list.filter((v) => !deleted.includes(v.id));
+    } catch {
+      return [];
+    }
+  },
+  saveVehicles: (vehicles) => {
+    localStorage.setItem(STORAGE_KEYS.VEHICLES, JSON.stringify(vehicles));
+    Storage.touchModified();
+  },
+  deleteVehicle: (vehicleId) => {
+    Storage.recordDeletedId(vehicleId);
+    const updated = Storage.getVehicles().filter((v) => v.id !== vehicleId);
+    Storage.saveVehicles(updated);
+    return updated;
   },
 
   // --- GODOWNS (குடோன்கள்) ---
@@ -1560,8 +1648,23 @@ export const Storage = {
   // --- FINANCIAL CALCULATIONS & LEDGERS ---
 
   // Calculate supplier balance: Opening Balance + Total Purchases - Immediate Paid - Later Payments - Discounts
+  // Returns split Q Balance and GST Balance separately as requested by user
   getSupplierBalance: (supplierName) => {
-    if (!supplierName) return { openingBalance: 0, totalPurchases: 0, totalPaid: 0, totalDiscount: 0, netDue: 0 };
+    if (!supplierName) {
+      return {
+        openingBalance: 0,
+        totalPurchases: 0,
+        totalPaid: 0,
+        totalDiscount: 0,
+        netDue: 0,
+        qPurchasesTotal: 0,
+        qPaid: 0,
+        qDue: 0,
+        gstPurchasesTotal: 0,
+        gstPaid: 0,
+        gstDue: 0,
+      };
+    }
     const sName = supplierName.trim().toLowerCase();
     const supObj = (Storage.getSuppliers() || []).find(
       (s) => (s.name || '').trim().toLowerCase() === sName
@@ -1575,18 +1678,58 @@ export const Storage = {
       (p) => (p.supplierName || '').trim().toLowerCase() === sName
     );
 
-    const totalPurchases = purchases.reduce((sum, p) => sum + (Number(p.grandTotal) || 0), 0);
-    const totalPurchaseDiscount = purchases.reduce((sum, p) => sum + (Number(p.discount) || 0), 0);
-    const immediatePaid = purchases.reduce(
-      (sum, p) => sum + (p.paymentStatus === 'PAID' ? Number(p.grandTotal) || 0 : (Number(p.paidAmount) || 0)),
-      0
-    );
-    const laterPaid = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-    const laterDiscount = payments.reduce((sum, p) => sum + (Number(p.discount) || 0), 0);
+    let qPurchasesTotal = 0;
+    let qPaid = 0;
+    let qDiscount = 0;
 
-    const totalPaid = immediatePaid + laterPaid;
-    const totalDiscount = totalPurchaseDiscount + laterDiscount;
-    const netDue = Math.max(0, opBal + totalPurchases - totalPaid - laterDiscount);
+    let gstPurchasesTotal = 0;
+    let gstPaid = 0;
+    let gstDiscount = 0;
+
+    purchases.forEach((p) => {
+      const isQ = p.isQPurchase || p.billType === 'Q_PURCHASE';
+      const grand = Number(p.grandTotal) || 0;
+      const disc = Number(p.discount) || 0;
+      const paid = p.paymentStatus === 'PAID' ? grand : Number(p.paidAmount) || 0;
+
+      if (isQ) {
+        qPurchasesTotal += grand;
+        qDiscount += disc;
+        qPaid += paid;
+      } else {
+        gstPurchasesTotal += grand;
+        gstDiscount += disc;
+        gstPaid += paid;
+      }
+    });
+
+    payments.forEach((pmt) => {
+      const pAmt = Number(pmt.amount) || 0;
+      const pDisc = Number(pmt.discount) || 0;
+      if (pmt.paymentFor === 'GST') {
+        gstPaid += pAmt;
+        gstDiscount += pDisc;
+      } else if (pmt.paymentFor === 'Q_PURCHASE') {
+        qPaid += pAmt;
+        qDiscount += pDisc;
+      } else {
+        // General payment: offset Q first, then GST
+        const currentQDue = Math.max(0, opBal + qPurchasesTotal - qPaid - qDiscount);
+        if (pAmt <= currentQDue) {
+          qPaid += pAmt;
+        } else {
+          qPaid += currentQDue;
+          gstPaid += pAmt - currentQDue;
+        }
+      }
+    });
+
+    const qDue = Math.max(0, opBal + qPurchasesTotal - qPaid - qDiscount);
+    const gstDue = Math.max(0, gstPurchasesTotal - gstPaid - gstDiscount);
+    const totalPurchases = qPurchasesTotal + gstPurchasesTotal;
+    const totalPaid = qPaid + gstPaid;
+    const totalDiscount = qDiscount + gstDiscount;
+    const netDue = qDue + gstDue;
 
     return {
       openingBalance: opBal,
@@ -1594,6 +1737,14 @@ export const Storage = {
       totalPaid,
       totalDiscount,
       netDue,
+      qPurchasesTotal,
+      qPaid,
+      qDiscount,
+      qDue,
+      gstPurchasesTotal,
+      gstPaid,
+      gstDiscount,
+      gstDue,
     };
   },
 
@@ -1988,6 +2139,7 @@ export const Storage = {
       expenses: mergeById(Storage.getExpenses(), serverData.expenses),
       interestLoans: mergeById(Storage.getInterestLoans(), serverData.interestLoans),
       interestPayments: mergeById(Storage.getInterestPayments(), serverData.interestPayments),
+      vehicles: mergeById(Storage.getVehicles(), serverData.vehicles),
       godowns: cleanGodowns,
     };
   },
@@ -2006,6 +2158,7 @@ export const Storage = {
       expenses: Storage.getExpenses(),
       interestLoans: Storage.getInterestLoans(),
       interestPayments: Storage.getInterestPayments(),
+      vehicles: Storage.getVehicles(),
       godowns: Storage.getGodowns(),
       deletedGodowns: Storage.getDeletedGodowns(),
       deletedIds: Storage.getDeletedIds(),
@@ -2029,6 +2182,7 @@ export const Storage = {
       if (Array.isArray(data.expenses)) Storage.saveExpenses(data.expenses);
       if (Array.isArray(data.interestLoans)) Storage.saveInterestLoans(data.interestLoans);
       if (Array.isArray(data.interestPayments)) Storage.saveInterestPayments(data.interestPayments);
+      if (Array.isArray(data.vehicles)) Storage.saveVehicles(data.vehicles);
       if (Array.isArray(data.godowns)) Storage.saveGodowns(data.godowns);
       if (Array.isArray(data.deletedGodowns)) Storage.saveDeletedGodowns(data.deletedGodowns);
       if (Array.isArray(data.deletedIds)) Storage.saveDeletedIds(data.deletedIds);

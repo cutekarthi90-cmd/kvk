@@ -65,6 +65,7 @@ export default function PurchaseScreen({
   const [isAddingGodown, setIsAddingGodown] = useState(false);
   const [cart, setCart] = useState([]);
   const [freightCharges, setFreightCharges] = useState(''); // Freight / வண்டி வாடகை ₹
+  const [freightStatus, setFreightStatus] = useState('PAID'); // 'PAID' | 'NOT_PAID'
   const [discount, setDiscount] = useState(''); // Discount on Payment (தள்ளுபடி)
   const [paymentStatus, setPaymentStatus] = useState('PAID');
   const [notes, setNotes] = useState('');
@@ -144,6 +145,7 @@ export default function PurchaseScreen({
     setSupplierOpeningBalance('');
     setCustomBillNo('');
     setFreightCharges('');
+    setFreightStatus('PAID');
     setDiscount('');
     setNotes('');
     setIsQPurchase(true);
@@ -293,6 +295,7 @@ export default function PurchaseScreen({
       })),
       subTotal,
       freightCharges: numFreight,
+      freightStatus: numFreight > 0 ? freightStatus : 'N/A',
       discount: numDiscount,
       grandTotal,
       paymentStatus,
@@ -833,7 +836,7 @@ export default function PurchaseScreen({
           {/* Freight Charges, Discount on Payment & Grand Total Card */}
           <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs space-y-3">
             {/* Freight Charges Field (வண்டி வாடகை / லாரி வாடகை) */}
-            <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-200 space-y-1.5">
+            <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-200 space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black text-blue-950 flex items-center gap-1.5">
                   <Truck className="w-4 h-4 text-blue-700" />
@@ -851,6 +854,38 @@ export default function PurchaseScreen({
                   />
                 </div>
               </div>
+
+              {/* Freight Status: PAID vs NOT PAID */}
+              <div className="flex items-center justify-between pt-1 border-t border-blue-200/60">
+                <span className="text-[11px] font-bold text-blue-900">
+                  Freight Status (வாடகை நிலை):
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setFreightStatus('PAID')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all ${
+                      freightStatus === 'PAID'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    ✓ PAID (செலுத்தியது)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFreightStatus('NOT_PAID')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all ${
+                      freightStatus === 'NOT_PAID'
+                        ? 'bg-rose-600 text-white shadow-xs'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    ✗ NOT PAID (தரவேண்டும்)
+                  </button>
+                </div>
+              </div>
+
               <span className="text-[10px] text-blue-700 block">
                 Transport / Lorry freight added to total payable bill amount
               </span>
@@ -1082,6 +1117,15 @@ export default function PurchaseScreen({
                             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
                               <Truck className="w-3 h-3 text-blue-600" />
                               <span>வாடகை: +₹{Number(p.freightCharges).toFixed(2)}</span>
+                              <span
+                                className={`text-[9px] px-1 py-0.2 rounded font-black ${
+                                  p.freightStatus === 'NOT_PAID'
+                                    ? 'bg-rose-100 text-rose-800'
+                                    : 'bg-emerald-100 text-emerald-800'
+                                }`}
+                              >
+                                {p.freightStatus === 'NOT_PAID' ? 'தரவேண்டும்' : 'Paid'}
+                              </span>
                             </span>
                           )}
 
@@ -1246,9 +1290,20 @@ export default function PurchaseScreen({
                 <span className="font-bold">₹{Number(selectedPurchaseBill.subTotal || selectedPurchaseBill.grandTotal).toFixed(2)}</span>
               </div>
               {Number(selectedPurchaseBill.freightCharges) > 0 && (
-                <div className="flex justify-between text-blue-700 font-bold">
+                <div className="flex justify-between text-blue-700 font-bold items-center">
                   <span>+ Freight (வாடகை):</span>
-                  <span>₹{Number(selectedPurchaseBill.freightCharges).toFixed(2)}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span>₹{Number(selectedPurchaseBill.freightCharges).toFixed(2)}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded font-black ${
+                        selectedPurchaseBill.freightStatus === 'NOT_PAID'
+                          ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                          : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                      }`}
+                    >
+                      {selectedPurchaseBill.freightStatus === 'NOT_PAID' ? 'NOT PAID (தரவேண்டும்)' : 'PAID (செலுத்தியது)'}
+                    </span>
+                  </div>
                 </div>
               )}
               {Number(selectedPurchaseBill.discount) > 0 && (

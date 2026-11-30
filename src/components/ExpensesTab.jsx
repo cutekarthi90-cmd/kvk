@@ -33,11 +33,13 @@ const EXPENSE_CATEGORIES = [
 export default function ExpensesTab({
   shop = {},
   expenses: externalExpenses,
+  vehicles: externalVehicles,
   onSaveExpense,
   onDeleteExpense,
 }) {
   const [internalExpenses, setInternalExpenses] = useState(() => Storage.getExpenses());
   const expenses = externalExpenses || internalExpenses;
+  const vehicles = externalVehicles || Storage.getVehicles();
   const [isAdding, setIsAdding] = useState(false);
   const [filterFY, setFilterFY] = useState(() => getFinancialYear());
   const [search, setSearch] = useState('');
@@ -381,12 +383,37 @@ export default function ExpensesTab({
 
           {/* Paid To / Vehicle */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
-              Paid To / Vehicle No (யாருக்கு / வண்டி எண்)
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[11px] font-bold text-slate-700 uppercase">
+                {category === 'diesel' ? 'Select Vehicle / Paid To (வாகனம் / யாருக்கு)' : 'Paid To / Details (யாருக்கு)'}
+              </label>
+              {category === 'diesel' && vehicles.length > 0 && (
+                <span className="text-[10px] text-amber-700 font-bold">வாகனத்தை தேர்ந்தெடுக்கவும்</span>
+              )}
+            </div>
+
+            {category === 'diesel' && vehicles.length > 0 && (
+              <div className="flex gap-1.5 flex-wrap mb-2">
+                {vehicles.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => setPaidTo(v.vehicleNumber)}
+                    className={`px-2 py-1 rounded-lg text-xs font-black border transition-all ${
+                      paidTo === v.vehicleNumber
+                        ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
+                        : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
+                    }`}
+                  >
+                    🚗 {v.vehicleNumber} {v.driverName ? `(${v.driverName})` : ''}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <input
               type="text"
-              placeholder="எ.கா: லாரி TN 33 AB 1234, டிரைவர் குமார்"
+              placeholder="எ.கா: TN 33 AB 1234, டிரைவர் குமார்"
               value={paidTo}
               onChange={(e) => setPaidTo(e.target.value)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none"

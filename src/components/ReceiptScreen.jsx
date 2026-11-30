@@ -54,6 +54,7 @@ export default function ReceiptScreen({
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [paymentMode, setPaymentMode] = useState('Cash');
+  const [paymentFor, setPaymentFor] = useState('Q_PURCHASE'); // 'Q_PURCHASE' | 'GST' | 'ALL'
   const [notes, setNotes] = useState('');
   const [activeView, setActiveView] = useState('create'); // 'create' | 'history'
   const [historySearch, setHistorySearch] = useState('');
@@ -112,6 +113,7 @@ export default function ReceiptScreen({
     setSupplierPhone('');
     setAmount('');
     setNotes('');
+    setPaymentFor('Q_PURCHASE');
     setDate(new Date().toISOString().split('T')[0]);
   };
 
@@ -257,6 +259,7 @@ export default function ReceiptScreen({
         customerPhone: selectedCustomer?.phone,
         amount: numAmount,
         paymentMode,
+        paymentFor,
         notes: notes.trim(),
       };
 
@@ -281,6 +284,7 @@ export default function ReceiptScreen({
         supplierPhone: supplierPhone.trim(),
         amount: numAmount,
         paymentMode,
+        paymentFor,
         notes: notes.trim(),
       };
 
@@ -787,41 +791,96 @@ export default function ReceiptScreen({
 
               {/* If Supplier Selected: Show Name clearly with details and Change button */}
               {selectedSupplierName ? (
-                <div className="p-3 bg-amber-50/80 rounded-xl border-2 border-amber-400 flex items-center justify-between text-xs animate-in fade-in duration-150">
-                  <div>
-                    <div className="text-[10px] uppercase font-black text-amber-800 tracking-wider flex items-center gap-1">
-                      <CheckCircle className="w-3.5 h-3.5 text-amber-600" />
-                      Selected Supplier
+                <>
+                  <div className="p-3 bg-amber-50/80 rounded-xl border-2 border-amber-400 flex items-center justify-between text-xs animate-in fade-in duration-150">
+                    <div>
+                      <div className="text-[10px] uppercase font-black text-amber-800 tracking-wider flex items-center gap-1">
+                        <CheckCircle className="w-3.5 h-3.5 text-amber-600" />
+                        Selected Supplier
+                      </div>
+                      <div className="font-black text-slate-900 text-base mt-0.5">
+                        {selectedSupplierName}
+                      </div>
+                      <div className="text-xs text-slate-600 flex items-center gap-1 mt-0.5 font-semibold">
+                        <Phone className="w-3.5 h-3.5 text-amber-600" />
+                        {supplierPhone || 'No phone'}
+                      </div>
                     </div>
-                    <div className="font-black text-slate-900 text-base mt-0.5">
-                      {selectedSupplierName}
-                    </div>
-                    <div className="text-xs text-slate-600 flex items-center gap-1 mt-0.5 font-semibold">
-                      <Phone className="w-3.5 h-3.5 text-amber-600" />
-                      {supplierPhone || 'No phone'}
+
+                    <div className="text-right shrink-0">
+                      <span className="text-[10px] uppercase text-amber-700 block font-bold">
+                        Total To Pay
+                      </span>
+                      <span className="font-black text-sm text-amber-900 block">
+                        {formatCurrency(supplierBalance.netDue)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSupplierName('');
+                          setSupplierPhone('');
+                        }}
+                        className="mt-1 px-2.5 py-1 bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-300 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1"
+                      >
+                        <X className="w-3 h-3" />
+                        Change
+                      </button>
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <span className="text-[10px] uppercase text-amber-700 block font-bold">
-                      To Pay Supplier
-                    </span>
-                    <span className="font-black text-sm text-amber-900 block">
-                      {formatCurrency(supplierBalance.netDue)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedSupplierName('');
-                        setSupplierPhone('');
-                      }}
-                      className="mt-1 px-2.5 py-1 bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-300 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1"
-                    >
-                      <X className="w-3 h-3" />
-                      Change
-                    </button>
+                  {/* Split Balance Badges & Payment For Selector */}
+                  <div className="space-y-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-purple-700 bg-purple-100 px-2 py-0.5 rounded-md border border-purple-200">
+                        🟣 Q பாக்கி: {formatCurrency(supplierBalance.qDue || 0)}
+                      </span>
+                      <span className="text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md border border-blue-200">
+                        🔵 GST பாக்கி: {formatCurrency(supplierBalance.gstDue || 0)}
+                      </span>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                        Payment Deduct From (எதில் கழிக்க வேண்டும்?):
+                      </label>
+                      <div className="grid grid-cols-3 gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setPaymentFor('Q_PURCHASE')}
+                          className={`py-1.5 px-2 text-xs font-bold rounded-lg border transition-all ${
+                            paymentFor === 'Q_PURCHASE'
+                              ? 'bg-purple-700 text-white border-purple-800 shadow-xs'
+                              : 'bg-white text-purple-900 border-purple-200 hover:bg-purple-50'
+                          }`}
+                        >
+                          Q-Purchase
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPaymentFor('GST')}
+                          className={`py-1.5 px-2 text-xs font-bold rounded-lg border transition-all ${
+                            paymentFor === 'GST'
+                              ? 'bg-blue-600 text-white border-blue-700 shadow-xs'
+                              : 'bg-white text-blue-900 border-blue-200 hover:bg-blue-50'
+                          }`}
+                        >
+                          GST Bill
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPaymentFor('ALL')}
+                          className={`py-1.5 px-2 text-xs font-bold rounded-lg border transition-all ${
+                            paymentFor === 'ALL'
+                              ? 'bg-slate-800 text-white border-slate-900 shadow-xs'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          General (All)
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </>
               ) : (
                 <div className="space-y-2">
                   <select

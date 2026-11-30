@@ -1267,6 +1267,47 @@
       "createdAt": "2026-11-06T10:19:11.442Z"
     }
   ],
+  "vehicles": [
+    {
+      "id": "veh-1",
+      "vehicleNumber": "TN 33 - Van 1",
+      "vehicleName": "மண்டி வேன் 1 (Bolero / Pickup)",
+      "driverName": "சுரேஷ் (Driver)",
+      "driverPhone": "9715422499",
+      "insuranceExpiry": "",
+      "fcExpiry": "",
+      "driverDlExpiry": "",
+      "dlPhoto": "",
+      "notes": "TrackoBox GPS: Suresh Jana Ref",
+      "createdAt": "2026-11-24T10:00:00.000Z"
+    },
+    {
+      "id": "veh-2",
+      "vehicleNumber": "TN 33 - Van 2",
+      "vehicleName": "மண்டி வேன் 2 (Mandi Van)",
+      "driverName": "",
+      "driverPhone": "",
+      "insuranceExpiry": "",
+      "fcExpiry": "",
+      "driverDlExpiry": "",
+      "dlPhoto": "",
+      "notes": "TrackoBox GPS: Suresh Jana Ref",
+      "createdAt": "2026-11-24T10:00:00.000Z"
+    },
+    {
+      "id": "veh-3",
+      "vehicleNumber": "TN 33 - Lorry 3",
+      "vehicleName": "மண்டி லாரி 3 (Lorry)",
+      "driverName": "",
+      "driverPhone": "",
+      "insuranceExpiry": "",
+      "fcExpiry": "",
+      "driverDlExpiry": "",
+      "dlPhoto": "",
+      "notes": "TrackoBox GPS: Suresh Jana Ref",
+      "createdAt": "2026-11-24T10:00:00.000Z"
+    }
+  ],
   "godowns": [
     "கின்னிப்பாளையம்",
     "வாய்ப்பாடி",

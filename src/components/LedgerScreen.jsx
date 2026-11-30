@@ -22,6 +22,7 @@ import {
   Building2,
   Wallet,
   UserPlus,
+  Car,
   X
 } from 'lucide-react';
 import { generateLedgerStatementPDF, formatCurrency, formatDate } from '../services/pdfService';
@@ -29,6 +30,7 @@ import { sharePdfToWhatsApp, sendDirectSMS } from '../services/shareService';
 import { Storage } from '../services/storage';
 import ExpensesTab from './ExpensesTab';
 import InterestTab from './InterestTab';
+import VehiclesTab from './VehiclesTab';
 
 export default function LedgerScreen({
   customers = [],
@@ -42,17 +44,21 @@ export default function LedgerScreen({
   expenses = [],
   interestLoans = [],
   interestPayments = [],
+  vehicles = [],
   initialSubTab,
   onOpenAddCustomer,
   onEditCustomer,
   onDeleteCustomer,
   onSaveSuppliers,
+  onDeleteSupplier,
   onSaveExpense,
   onDeleteExpense,
   onSaveInterestLoan,
   onDeleteInterestLoan,
   onSaveInterestPayment,
   onDeleteInterestPayment,
+  onSaveVehicles,
+  onDeleteVehicle,
   onQuickSale,
   onQuickReceipt,
 }) {
@@ -174,11 +180,15 @@ export default function LedgerScreen({
   // ==================== 2. SUPPLIER LEDGER CALCULATIONS ====================
   const supplierList = useMemo(() => {
     const map = {};
+    const deleted = Storage.getDeletedIds();
+
     // 1. First add all savedSuppliers from master
     (savedSuppliers || []).forEach((s) => {
       const name = (s.name || '').trim();
       if (!name) return;
       const key = name.toLowerCase();
+      if (deleted.includes(s.id) || deleted.includes(s.name) || deleted.includes(key)) return;
+
       map[key] = {
         id: s.id || `sup-${key}`,
         name,
@@ -188,6 +198,12 @@ export default function LedgerScreen({
         totalPurchases: 0,
         totalPaid: 0,
         totalDiscount: 0,
+        qPurchasesTotal: 0,
+        qPaid: 0,
+        qDiscount: 0,
+        gstPurchasesTotal: 0,
+        gstPaid: 0,
+        gstDiscount: 0,
         billsCount: 0,
         bills: [],
       };
@@ -198,6 +214,8 @@ export default function LedgerScreen({
       const name = (p.supplierName || 'Unknown Supplier').trim();
       if (!name) return;
       const key = name.toLowerCase();
+      if (deleted.includes(name) || deleted.includes(key)) return;
+
       if (!map[key]) {
         map[key] = {
           id: `sup-${Date.now()}-${Math.random()}`,
@@ -208,6 +226,12 @@ export default function LedgerScreen({
           totalPurchases: 0,
           totalPaid: 0,
           totalDiscount: 0,
+          qPurchasesTotal: 0,
+          qPaid: 0,
+          qDiscount: 0,
+          gstPurchasesTotal: 0,
+          gstPaid: 0,
+          gstDiscount: 0,
           billsCount: 0,
           bills: [],
         };
@@ -218,22 +242,81 @@ export default function LedgerScreen({
       const sub = Number(p.subTotal) || Number(p.grandTotal) || 0;
       const disc = Number(p.discount) || 0;
       const grand = Number(p.grandTotal) || (sub - disc);
+      const isQ = p.isQPurchase || p.billType === 'Q_PURCHASE';
 
       map[key].totalPurchases += sub;
       map[key].totalDiscount += disc;
 
+      if (isQ) {
+        map[key].qPurchasesTotal += grand;
+        map[key].qDiscount += disc;
+        if (p.paymentStatus === 'PAID') {
+          map[key].qPaid += grand;
+        } else if (Number(p.paidAmount) > 0) {
+          map[key].qPaid += Number(p.paidAmount);
+        }
+      } else {
+        map[key].gstPurchasesTotal += grand;
+        map[key].gstDiscount += disc;
+        if (p.paymentStatus === 'PAID') {
+          map[key].gstPaid += grand;
+        } else if (Number(p.paidAmount) > 0) {
+          map[key].gstPaid += Number(p.paidAmount);
+        }
+      }
+
       if (p.paymentStatus === 'PAID') {
         map[key].totalPaid += grand;
+      } else if (Number(p.paidAmount) > 0) {
+        map[key].totalPaid += Number(p.paidAmount);
       }
       map[key].billsCount += 1;
       map[key].bills.push(p);
     });
 
-    return Object.values(map).map((s) => ({
-      ...s,
-      netDue: Math.max(0, s.openingBalance + s.totalPurchases - s.totalPaid - s.totalDiscount),
-    }));
-  }, [purchases, savedSuppliers]);
+    // 3. Process later supplier voucher payments
+    (supplierPayments || []).forEach((pmt) => {
+      const name = (pmt.supplierName || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (deleted.includes(key)) return;
+
+      if (map[key]) {
+        const pAmt = Number(pmt.amount) || 0;
+        const pDisc = Number(pmt.discount) || 0;
+        map[key].totalPaid += pAmt;
+        map[key].totalDiscount += pDisc;
+
+        if (pmt.paymentFor === 'GST') {
+          map[key].gstPaid += pAmt;
+          map[key].gstDiscount += pDisc;
+        } else if (pmt.paymentFor === 'Q_PURCHASE') {
+          map[key].qPaid += pAmt;
+          map[key].qDiscount += pDisc;
+        } else {
+          // General payment: offset Q balance first, then GST
+          const currentQDue = Math.max(0, map[key].openingBalance + map[key].qPurchasesTotal - map[key].qPaid - map[key].qDiscount);
+          if (pAmt <= currentQDue) {
+            map[key].qPaid += pAmt;
+          } else {
+            map[key].qPaid += currentQDue;
+            map[key].gstPaid += (pAmt - currentQDue);
+          }
+        }
+      }
+    });
+
+    return Object.values(map).map((s) => {
+      const qDue = Math.max(0, s.openingBalance + s.qPurchasesTotal - s.qPaid - s.qDiscount);
+      const gstDue = Math.max(0, s.gstPurchasesTotal - s.gstPaid - s.gstDiscount);
+      return {
+        ...s,
+        qDue,
+        gstDue,
+        netDue: qDue + gstDue,
+      };
+    });
+  }, [purchases, savedSuppliers, supplierPayments]);
 
   const filteredSuppliers = useMemo(() => {
     if (!search.trim()) return supplierList;
@@ -344,6 +427,23 @@ export default function LedgerScreen({
     }
     setIsSupplierModalOpen(false);
     showToast(editingSupplier ? 'Supplier updated successfully!' : 'Supplier added successfully!');
+  };
+
+  const handleDeleteSupplierClick = (e, s) => {
+    if (e) e.stopPropagation();
+    if (!confirm(`விற்பனையாளர் "${s.name}"-ஐ நீக்க வேண்டுமா? (Delete Supplier?)`)) {
+      return;
+    }
+    if (onDeleteSupplier) {
+      onDeleteSupplier(s.id, s.name);
+    } else {
+      const updated = Storage.deleteSupplier(s.id, s.name);
+      setInternalSuppliers(updated);
+    }
+    if (selectedSupplierName === s.name) {
+      setSelectedSupplierName(null);
+    }
+    showToast(`விற்பனையாளர் "${s.name}" நீக்கப்பட்டார்.`);
   };
 
   // ==================== SHARE HANDLERS ====================
@@ -731,6 +831,29 @@ export default function LedgerScreen({
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
+                <button
+                  onClick={(e) => handleDeleteSupplierClick(e, selectedSupplier)}
+                  className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                  title="Delete Supplier (நீக்கு)"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Split Q Balance vs GST Balance Row as requested by user */}
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-center">
+              <div className="p-2.5 bg-purple-50 border border-purple-200 rounded-xl">
+                <div className="text-[10px] text-purple-700 font-bold uppercase truncate">🟣 Q-Purchase Balance (கணக்கு பாக்கி)</div>
+                <div className="font-black text-purple-900 text-sm mt-0.5">
+                  {formatCurrency(selectedSupplier.qDue || 0)}
+                </div>
+              </div>
+              <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl">
+                <div className="text-[10px] text-blue-700 font-bold uppercase truncate">🔵 GST Balance (பில் பாக்கி)</div>
+                <div className="font-black text-blue-900 text-sm mt-0.5">
+                  {formatCurrency(selectedSupplier.gstDue || 0)}
+                </div>
               </div>
             </div>
 
@@ -755,7 +878,7 @@ export default function LedgerScreen({
                 </div>
               </div>
               <div className="p-2 bg-amber-50 rounded-lg">
-                <div className="text-[9px] text-amber-700 font-bold uppercase truncate">To Pay</div>
+                <div className="text-[9px] text-amber-700 font-bold uppercase truncate">Total Due</div>
                 <div className="font-black text-amber-700 text-xs mt-0.5">
                   {formatCurrency(selectedSupplier.netDue)}
                 </div>
@@ -840,8 +963,8 @@ export default function LedgerScreen({
       ) : (
         /* MASTER DIRECTORY: CUSTOMERS VS SUPPLIERS TAB */
         <div className="p-3 space-y-3">
-          {/* Top Switcher: 4 Tabs - Customer, Supplier, Expenses, Interest */}
-          <div className="bg-white p-1 rounded-xl border border-slate-200 shadow-xs grid grid-cols-4 gap-1">
+          {/* Top Switcher: 5 Tabs - Customer, Supplier, Expenses, Interest, Vehicles */}
+          <div className="bg-white p-1 rounded-xl border border-slate-200 shadow-xs grid grid-cols-5 gap-1">
             <button
               onClick={() => {
                 setActiveLedgerTab('customers');
@@ -898,6 +1021,20 @@ export default function LedgerScreen({
               <Coins className="w-3.5 h-3.5 text-yellow-500" />
               <span className="truncate">Interest (வட்டி)</span>
             </button>
+            <button
+              onClick={() => {
+                setActiveLedgerTab('vehicles');
+                setSearch('');
+              }}
+              className={`py-2 text-[10px] sm:text-xs font-black rounded-lg transition-all flex flex-col items-center justify-center gap-1 ${
+                activeLedgerTab === 'vehicles'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <Car className="w-3.5 h-3.5 text-amber-400" />
+              <span className="truncate">Vehicles ({vehicles.length})</span>
+            </button>
           </div>
 
           {/* TAB 3: EXPENSES (Diesel, Kooli, Mandi Expenses) */}
@@ -905,6 +1042,7 @@ export default function LedgerScreen({
             <ExpensesTab
               shop={shop}
               expenses={expenses}
+              vehicles={vehicles}
               onSaveExpense={onSaveExpense}
               onDeleteExpense={onDeleteExpense}
             />
@@ -920,6 +1058,15 @@ export default function LedgerScreen({
               onDeleteLoan={onDeleteInterestLoan}
               onSavePayment={onSaveInterestPayment}
               onDeletePayment={onDeleteInterestPayment}
+            />
+          )}
+
+          {/* TAB 5: VEHICLES (வாகனங்கள் & TRACKOBOX GPS) */}
+          {activeLedgerTab === 'vehicles' && (
+            <VehiclesTab
+              vehicles={vehicles}
+              onSaveVehicles={onSaveVehicles}
+              onDeleteVehicle={onDeleteVehicle}
             />
           )}
 
@@ -1175,7 +1322,7 @@ export default function LedgerScreen({
                             GST: {s.gstin}
                           </div>
                         )}
-                        <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
+                        <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
                           <span>{s.billsCount} Bills</span>
                           {s.openingBalance > 0 && (
                             <span className="text-amber-700 font-semibold">
@@ -1183,11 +1330,21 @@ export default function LedgerScreen({
                             </span>
                           )}
                         </div>
+
+                        {/* Split Q-Balance vs GST-Balance Pills */}
+                        <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                          <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">
+                            Q பாக்கி: {formatCurrency(s.qDue || 0)}
+                          </span>
+                          <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
+                            GST பாக்கி: {formatCurrency(s.gstDue || 0)}
+                          </span>
+                        </div>
                       </div>
 
                       <div className="text-right shrink-0">
                         <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                          To Pay
+                          Total Due
                         </span>
                         <span
                           className={`text-sm font-extrabold ${
@@ -1205,6 +1362,13 @@ export default function LedgerScreen({
                           title="Edit Supplier"
                         >
                           <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={(e) => handleDeleteSupplierClick(e, s)}
+                          className="p-1.5 text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                          title="Delete Supplier (விற்பனையாளர் நீக்கு)"
+                        >
+                          <Trash2 className="w-4 h-4" />
                         </button>
                         <ChevronRight className="w-4 h-4 text-slate-300 ml-0.5" />
                       </div>

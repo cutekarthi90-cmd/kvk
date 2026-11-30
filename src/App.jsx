@@ -28,6 +28,7 @@ export default function App() {
   const [expenses, setExpenses] = useState(() => Storage.getExpenses());
   const [interestLoans, setInterestLoans] = useState(() => Storage.getInterestLoans());
   const [interestPayments, setInterestPayments] = useState(() => Storage.getInterestPayments());
+  const [vehicles, setVehicles] = useState(() => Storage.getVehicles());
   const [godowns, setGodowns] = useState(() => Storage.getGodowns());
 
   const [syncStatus, setSyncStatus] = useState('connecting');
@@ -38,7 +39,7 @@ export default function App() {
 
   const [dismissedAlerts, setDismissedAlerts] = useState([]);
 
-  // Calculate upcoming due interest loans (10 days before) that have remindMe enabled
+  // Calculate upcoming due interest loans (10 days before or overdue) that have remindMe enabled
   const dueInterestLoans = useMemo(() => {
     return (interestLoans || [])
       .map((l) => {
@@ -46,9 +47,45 @@ export default function App() {
         const dueInfo = getLoanDueDetails(l, pmts);
         return { loan: l, ...dueInfo };
       })
-      .filter((item) => Boolean(item.remindMe) && !item.isClosed && item.isDueSoon && !dismissedAlerts.includes(item.loanId))
+      .filter((item) => Boolean(item.remindMe) && !item.isClosed && (item.isAlertActive || item.isDueSoon || item.isOverdue) && !dismissedAlerts.includes(item.loanId))
       .sort((a, b) => a.daysRemaining - b.daysRemaining);
   }, [interestLoans, interestPayments, dismissedAlerts]);
+
+  // Vehicle Document Expiry Alerts (Insurance, FC, DL expiring within 30 days or overdue)
+  const dueVehicleAlerts = useMemo(() => {
+    const alerts = [];
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    (vehicles || []).forEach((veh) => {
+      const checkDoc = (docType, docTitle, dateStr) => {
+        if (!dateStr) return;
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return;
+        const target = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        const alertId = `veh-${veh.id}-${docType}`;
+        if (diffDays <= 30 && !dismissedAlerts.includes(alertId)) {
+          alerts.push({
+            id: alertId,
+            vehicleId: veh.id,
+            vehicleNumber: veh.vehicleNumber || 'Vehicle',
+            vehicleName: veh.vehicleName || 'வாகனம்',
+            docTitle,
+            diffDays,
+            isOverdue: diffDays < 0,
+            dateStr,
+          });
+        }
+      };
+
+      checkDoc('INSURANCE', 'Insurance', veh.insuranceExpiry);
+      checkDoc('FC', 'FC', veh.fcExpiry);
+      checkDoc('DL', 'Driver DL', veh.driverDlExpiry);
+    });
+
+    return alerts.sort((a, b) => a.diffDays - b.diffDays);
+  }, [vehicles, dismissedAlerts]);
 
   // 1. Initialize Real-Time Multi-Device Sync on mount
   useEffect(() => {
@@ -190,6 +227,10 @@ export default function App() {
         if (Array.isArray(merged.godowns)) {
           setGodowns(merged.godowns);
           Storage.saveGodowns(merged.godowns);
+        }
+        if (Array.isArray(merged.vehicles)) {
+          setVehicles(merged.vehicles);
+          Storage.saveVehicles(merged.vehicles);
         }
       },
     });
@@ -503,6 +544,25 @@ export default function App() {
     SyncService.dispatch('DELETE_SUPPLIER_PAYMENT', paymentId);
   };
 
+  const handleDeleteSupplier = (supplierId, supplierName) => {
+    Storage.deleteSupplier(supplierId, supplierName);
+    setSuppliers((prev) => prev.filter((s) => s.id !== supplierId && s.name !== supplierName));
+    SyncService.dispatch('DELETE_SUPPLIER', { supplierId, supplierName });
+  };
+
+  // Vehicles & Drivers handlers
+  const handleSaveVehicles = (newVehicles) => {
+    setVehicles(newVehicles);
+    Storage.saveVehicles(newVehicles);
+    SyncService.dispatch('SAVE_VEHICLES', newVehicles);
+  };
+
+  const handleDeleteVehicle = (vehicleId) => {
+    Storage.deleteVehicle(vehicleId);
+    setVehicles((prev) => prev.filter((v) => v.id !== vehicleId));
+    SyncService.dispatch('DELETE_VEHICLE', vehicleId);
+  };
+
   // Quick navigation handlers from Ledger
   const handleQuickSale = (customerId) => {
     setPreselectedCustomerId(customerId);
@@ -559,6 +619,50 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setDismissedAlerts((prev) => [...prev, dueInterestLoans[0].loanId])}
+                className="p-1 rounded-md text-white/80 hover:text-white hover:bg-white/20 text-xs font-black transition-all"
+                title="Dismiss Alert"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 🚗 VEHICLE DOCUMENT EXPIRY ALERT BANNER (<30 Days or Overdue) */}
+      {dueVehicleAlerts.length > 0 && (
+        <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-800 text-white px-3 py-2 shadow-sm border-b border-indigo-900/50">
+          <div className="max-w-md mx-auto flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="p-1.5 bg-white/20 rounded-full shrink-0 text-xs">
+                🚗
+              </span>
+              <div className="min-w-0">
+                <div className="text-[10px] font-black uppercase tracking-wider text-sky-200 flex items-center gap-1.5">
+                  <span>வாகன ஆவண நினைவூட்டல் (Vehicle Alert)</span>
+                  <span className="bg-white text-indigo-800 text-[10px] px-1.5 py-0.2 rounded-full font-black">
+                    {dueVehicleAlerts.length} Alert
+                  </span>
+                </div>
+                <div className="text-xs font-black truncate">
+                  {dueVehicleAlerts[0].vehicleNumber}: {dueVehicleAlerts[0].docTitle} • {dueVehicleAlerts[0].isOverdue ? `${Math.abs(dueVehicleAlerts[0].diffDays)} நாட்கள் தாமதம் (Overdue!)` : `இன்னும் ${dueVehicleAlerts[0].diffDays} நாட்களில் காலாவதி`}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                onClick={() => {
+                  setLedgerSubTab('vehicles');
+                  setActiveTab('ledger');
+                }}
+                className="px-2.5 py-1 bg-white text-indigo-800 hover:bg-sky-50 text-xs font-black rounded-lg shadow-xs shrink-0 active:scale-95 transition-all"
+              >
+                சரிபார்க்க / View
+              </button>
+              <button
+                type="button"
+                onClick={() => setDismissedAlerts((prev) => [...prev, dueVehicleAlerts[0].id])}
                 className="p-1 rounded-md text-white/80 hover:text-white hover:bg-white/20 text-xs font-black transition-all"
                 title="Dismiss Alert"
               >
@@ -630,17 +734,21 @@ export default function App() {
             expenses={expenses}
             interestLoans={interestLoans}
             interestPayments={interestPayments}
+            vehicles={vehicles}
             initialSubTab={ledgerSubTab}
             onOpenAddCustomer={handleOpenAddCustomer}
             onEditCustomer={handleOpenEditCustomer}
             onDeleteCustomer={handleDeleteCustomer}
             onSaveSuppliers={handleSaveSuppliers}
+            onDeleteSupplier={handleDeleteSupplier}
             onSaveExpense={handleSaveExpense}
             onDeleteExpense={handleDeleteExpense}
             onSaveInterestLoan={handleSaveInterestLoan}
             onDeleteInterestLoan={handleDeleteInterestLoan}
             onSaveInterestPayment={handleSaveInterestPayment}
             onDeleteInterestPayment={handleDeleteInterestPayment}
+            onSaveVehicles={handleSaveVehicles}
+            onDeleteVehicle={handleDeleteVehicle}
             onQuickSale={handleQuickSale}
             onQuickReceipt={handleQuickReceipt}
           />
@@ -675,7 +783,7 @@ export default function App() {
       <BottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        dueInterestCount={dueInterestLoans.length}
+        dueInterestCount={dueInterestLoans.length + dueVehicleAlerts.length}
       />
 
       <CustomerModal

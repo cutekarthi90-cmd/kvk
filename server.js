@@ -1346,6 +1346,9 @@ const readDB = () => {
     if (!Array.isArray(parsed.deletedGodowns)) {
       parsed.deletedGodowns = [];
     }
+    if (!Array.isArray(parsed.vehicles)) {
+      parsed.vehicles = [];
+    }
     if (!Array.isArray(parsed.godowns)) {
       const fromPurchases = (parsed.purchases || []).map((p) => (p?.godown || '').trim()).filter(Boolean);
       parsed.godowns = Array.from(new Set(fromPurchases));
@@ -1665,6 +1668,25 @@ app.post('/api/action', (req, res) => {
     db.purchases = (db.purchases || []).filter((p) => p.id !== payload);
   } else if (action === 'SAVE_SUPPLIERS') {
     db.suppliers = payload;
+  } else if (action === 'DELETE_SUPPLIER') {
+    const targetId = typeof payload === 'object' ? payload.id : payload;
+    const targetName = typeof payload === 'object' ? payload.name : null;
+    if (targetId) recordDeletedId(db, targetId);
+    if (targetName) {
+      recordDeletedId(db, targetName);
+      recordDeletedId(db, targetName.toLowerCase());
+    }
+    db.suppliers = (db.suppliers || []).filter(
+      (s) =>
+        s.id !== targetId &&
+        s.name !== targetName &&
+        (s.name || '').toLowerCase() !== (targetName || '').toLowerCase()
+    );
+  } else if (action === 'SAVE_VEHICLES') {
+    db.vehicles = payload;
+  } else if (action === 'DELETE_VEHICLE') {
+    recordDeletedId(db, payload);
+    db.vehicles = (db.vehicles || []).filter((v) => v.id !== payload);
   } else if (action === 'SAVE_SUPPLIER_PAYMENTS') {
     db.supplierPayments = payload;
   } else if (action === 'ADD_SUPPLIER_PAYMENT') {
@@ -1745,6 +1767,7 @@ app.post('/api/action', (req, res) => {
         if (Array.isArray(clientData.expenses)) db.expenses = mergeCollectionsById(db.expenses, clientData.expenses, db.deletedIds);
         if (Array.isArray(clientData.interestLoans)) db.interestLoans = mergeCollectionsById(db.interestLoans, clientData.interestLoans, db.deletedIds);
         if (Array.isArray(clientData.interestPayments)) db.interestPayments = mergeCollectionsById(db.interestPayments, clientData.interestPayments, db.deletedIds);
+        if (Array.isArray(clientData.vehicles)) db.vehicles = mergeCollectionsById(db.vehicles, clientData.vehicles, db.deletedIds);
         if (Array.isArray(clientData.godowns)) {
           db.godowns = clientData.godowns.filter((g) => !activeDeletedGodowns.has((g || '').trim()));
         }

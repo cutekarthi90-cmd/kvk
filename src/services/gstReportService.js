@@ -80,6 +80,19 @@ export const getMonthlyGSTData = (monthStr, sales = [], purchases = []) => {
     0
   );
 
+  const totalGstFreightAmount = monthGstPurchases.reduce(
+    (sum, p) => sum + (Number(p.freightCharges) || 0),
+    0
+  );
+  const totalGstFreightPaid = monthGstPurchases.reduce(
+    (sum, p) => sum + (p.freightStatus === 'NOT_PAID' ? 0 : (Number(p.freightCharges) || 0)),
+    0
+  );
+  const totalGstFreightUnpaid = monthGstPurchases.reduce(
+    (sum, p) => sum + (p.freightStatus === 'NOT_PAID' ? (Number(p.freightCharges) || 0) : 0),
+    0
+  );
+
   const totalQPurchaseAmount = excludedQPurchases.reduce(
     (sum, p) => sum + (Number(p.grandTotal) || 0),
     0
@@ -98,6 +111,9 @@ export const getMonthlyGSTData = (monthStr, sales = [], purchases = []) => {
     totalQSalesBags,
     totalGstPurchaseAmount,
     totalGstPurchaseBags,
+    totalGstFreightAmount,
+    totalGstFreightPaid,
+    totalGstFreightUnpaid,
     totalQPurchaseAmount,
   };
 };
@@ -182,6 +198,8 @@ export const exportMonthlyGSTExcel = (gstData, shop = {}) => {
     '"Supplier GSTIN"',
     '"Items Details"',
     '"Total Bags (50kg)"',
+    '"Freight Charges (Rs.)"',
+    '"Freight Status"',
     '"Discount on Payment (Rs.)"',
     '"Taxable Value (Rs.)"',
   ]);
@@ -191,6 +209,8 @@ export const exportMonthlyGSTExcel = (gstData, shop = {}) => {
       .map((i) => `${i.name} (${i.qty} Bag @ Rs.${i.price})`)
       .join('; ');
     const bagsCount = (p.items || []).reduce((sum, i) => sum + (Number(i.qty) || 0), 0);
+    const freight = Number(p.freightCharges) || 0;
+    const freightStatus = p.freightStatus || (freight > 0 ? 'PAID' : 'N/A');
     const disc = Number(p.discount) || 0;
 
     rows.push([
@@ -202,6 +222,8 @@ export const exportMonthlyGSTExcel = (gstData, shop = {}) => {
       `"${p.supplierGstin || 'URP'}"`,
       `"${itemsDesc.replace(/"/g, '""')}"`,
       bagsCount,
+      freight.toFixed(2),
+      `"${freightStatus}"`,
       disc.toFixed(2),
       Number(p.grandTotal).toFixed(2),
     ]);
@@ -216,6 +238,8 @@ export const exportMonthlyGSTExcel = (gstData, shop = {}) => {
     '""',
     '""',
     gstData.totalGstPurchaseBags,
+    gstData.totalGstFreightAmount.toFixed(2),
+    '""',
     '""',
     totalGstPurchaseAmount.toFixed(2),
   ]);
@@ -227,6 +251,9 @@ export const exportMonthlyGSTExcel = (gstData, shop = {}) => {
   rows.push(['"Description"', '"Amount (Rs.)"']);
   rows.push(['"Total Outward Supplies (Gross Regular GST Sales Turnover)"', totalSalesAmount.toFixed(2)]);
   rows.push(['"Total Inward Supplies (Gross Regular GST Purchases Turnover)"', totalGstPurchaseAmount.toFixed(2)]);
+  rows.push(['"Total Inward Freight Charges (வண்டி வாடகை மொத்தம்)"', gstData.totalGstFreightAmount.toFixed(2)]);
+  rows.push(['"Total Inward Freight Paid (செலுத்திய வாடகை)"', gstData.totalGstFreightPaid.toFixed(2)]);
+  rows.push(['"Total Inward Freight Unpaid (தரவேண்டிய வாடகை)"', gstData.totalGstFreightUnpaid.toFixed(2)]);
   rows.push(['"Total Regular GST Sales Invoices Count"', sales.length]);
   rows.push(['"Total Regular GST Purchase Bills Count"', gstPurchases.length]);
 
@@ -251,7 +278,21 @@ export const exportMonthlyGSTExcel = (gstData, shop = {}) => {
  * Text message to share GST Monthly Summary to Auditor on WhatsApp
  */
 export const getAuditorWhatsAppText = (gstData, shop = {}) => {
-  const { monthLabel, sales, gstPurchases, totalSalesAmount, totalGstPurchaseAmount } = gstData;
+  const {
+    monthLabel,
+    sales,
+    gstPurchases,
+    totalSalesAmount,
+    totalGstPurchaseAmount,
+    totalGstFreightAmount = 0,
+    totalGstFreightPaid = 0,
+    totalGstFreightUnpaid = 0,
+  } = gstData;
+
+  const freightNote =
+    totalGstFreightAmount > 0
+      ? `• Total Freight Charges: *Rs. ${totalGstFreightAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}* (Paid: Rs. ${totalGstFreightPaid.toFixed(2)}${totalGstFreightUnpaid > 0 ? ` | Unpaid: Rs. ${totalGstFreightUnpaid.toFixed(2)}` : ''})\n`
+      : '';
 
   return (
     `🌾 *${shop.name || 'KVK THANIYA MANDI'}* 🌾\n` +
@@ -268,8 +309,9 @@ export const getAuditorWhatsAppText = (gstData, shop = {}) => {
     `*2. INWARD SUPPLIES (REGULAR GST PURCHASES)*\n` +
     `• Total GST Purchase Bills: *${gstPurchases.length} Bills*\n` +
     `• Total Bags Purchased: *${gstData.totalGstPurchaseBags} Bags*\n` +
-    `• Gross GST Purchase Turnover: *Rs. ${totalGstPurchaseAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}*\n\n` +
-    `━━━━━━━━━━━━━━━━━━\n` +
+    `• Gross GST Purchase Turnover: *Rs. ${totalGstPurchaseAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}*\n` +
+    freightNote +
+    `\n━━━━━━━━━━━━━━━━━━\n` +
     `*(Detailed Excel CSV Statement downloaded & ready for GSTR-1 / 3B filing)*\n` +
     `Sent from KVK Billing App.`
   );
