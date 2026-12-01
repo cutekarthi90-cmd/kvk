@@ -1971,6 +1971,183 @@ app.post('/api/backups/restore/:filename', (req, res) => {
   }
 });
 
+// ==================== TRACKOBOX GPS AUTO-SYNC (DAILY KM & LIVE STATUS) ====================
+const TRACKOBOX_USER = 'Suresh Jana Ref';
+const TRACKOBOX_PASS = '9715422499';
+const TRACKOBOX_GROUP_ID = '127';
+
+async function syncTrackoBoxVehicles() {
+  try {
+    const loginRes = await fetch('https://app.trackobox.com/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ username: TRACKOBOX_USER, password: TRACKOBOX_PASS }),
+    });
+    const cookies = loginRes.headers.getSetCookie
+      ? loginRes.headers.getSetCookie()
+      : [loginRes.headers.get('set-cookie')];
+    const cookieHeader = (cookies || [])
+      .filter(Boolean)
+      .map((c) => c.split(';')[0])
+      .join('; ');
+
+    const loginJson = await loginRes.json();
+    if (!loginJson?.result?.status) {
+      return { success: false, error: 'TrackoBox login failed' };
+    }
+
+    const v01Res = await fetch('https://app.trackobox.com/vehicle_list_01', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Cookie: cookieHeader,
+      },
+      body: new URLSearchParams({
+        gruop_name: TRACKOBOX_GROUP_ID,
+        vehicle_name: '',
+        filter_veh_stat: 'ALL',
+        offset: '1',
+        limit: '50',
+      }),
+    });
+    const v01Data = await v01Res.json();
+    if (!v01Data || !v01Data.value) {
+      return { success: false, error: 'TrackoBox vehicle list empty' };
+    }
+
+    const tbody = v01Data.value.match(/<tbody[\s\S]*?<\/tbody>/i)?.[0] || '';
+    const rows = tbody.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+    const parsedVehicles = rows
+      .map((r) => {
+        const cells = (r.match(/<td[\s\S]*?<\/td>/gi) || []).map((c) =>
+          c.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+        );
+        if (cells.length < 12) return null;
+        return {
+          vehicleNo: cells[0],
+          status: cells[1] || '',
+          location: cells[2] && cells[2] !== '-' ? cells[2] : '',
+          trackoboxOdometer: parseFloat(cells[4]) || 0,
+          speed: parseFloat(cells[5]) || 0,
+          todayKm: parseFloat(cells[11]) || 0,
+        };
+      })
+      .filter(Boolean);
+
+    const db = readDB();
+    const istDateStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const nowIso = new Date().toISOString();
+    const existing = Array.isArray(db.vehicles) ? db.vehicles : [];
+
+    // Remove old placeholder vehicles if they have no user data & match our initial seeds
+    const norm = (s) => String(s || '').replace(/\s+/g, '').toUpperCase();
+    const updatedVehicles = [...existing];
+
+    parsedVehicles.forEach((tv) => {
+      const tvNorm = norm(tv.vehicleNo);
+      let idx = updatedVehicles.findIndex((v) => norm(v.vehicleNo || v.vehicleNumber) === tvNorm);
+
+      if (idx === -1) {
+        updatedVehicles.push({
+          id: `veh-${tvNorm}`,
+          vehicleNo: tv.vehicleNo,
+          vehicleNumber: tv.vehicleNo,
+          vehicleName: tv.vehicleNo,
+          vehicleType: 'Van',
+          driverName: '',
+          driverPhone: '',
+          insuranceExpiryDate: '',
+          fcExpiryDate: '',
+          licenseExpiryDate: '',
+          currentOdometer: tv.trackoboxOdometer > 0 ? tv.trackoboxOdometer : 0,
+          dailyKmLogs: [],
+          dieselLogs: [],
+          tyreLogs: [],
+          serviceHistory: [],
+          createdAt: nowIso,
+        });
+        idx = updatedVehicles.length - 1;
+      }
+
+      const veh = { ...updatedVehicles[idx] };
+      const prevSyncedDate = veh.lastSyncedDate;
+      const prevSyncedTodayKm = Number(veh.lastSyncedTodayKm) || 0;
+      const currentOdo = Number(veh.currentOdometer) || 0;
+
+      // Auto-increment currentOdometer by delta of todayKm if currentOdometer is tracked
+      let nextOdo = currentOdo;
+      if (currentOdo > 0) {
+        if (prevSyncedDate === istDateStr) {
+          const delta = Math.max(0, tv.todayKm - prevSyncedTodayKm);
+          nextOdo = Math.round((currentOdo + delta) * 10) / 10;
+        } else {
+          nextOdo = Math.round((currentOdo + tv.todayKm) * 10) / 10;
+        }
+      } else if (tv.trackoboxOdometer > 0) {
+        nextOdo = tv.trackoboxOdometer;
+      }
+
+      // Upsert today's dailyKmLogs entry
+      const logs = Array.isArray(veh.dailyKmLogs) ? [...veh.dailyKmLogs] : [];
+      const logId = `dkm-${istDateStr}`;
+      const existingLogIdx = logs.findIndex((l) => l.id === logId || (l.date === istDateStr && l.source === 'TrackoBox Auto'));
+      const logEntry = {
+        id: logId,
+        date: istDateStr,
+        kmRun: tv.todayKm,
+        source: 'TrackoBox Auto',
+        notes: `${tv.status}${tv.location ? ` • ${tv.location}` : ''}`,
+        updatedAt: nowIso,
+      };
+      if (existingLogIdx >= 0) {
+        logs[existingLogIdx] = { ...logs[existingLogIdx], ...logEntry };
+      } else {
+        logs.unshift(logEntry);
+      }
+
+      updatedVehicles[idx] = {
+        ...veh,
+        vehicleNo: tv.vehicleNo,
+        vehicleNumber: tv.vehicleNo,
+        currentOdometer: nextOdo,
+        todayKm: tv.todayKm,
+        trackoboxStatus: tv.status,
+        trackoboxLocation: tv.location,
+        trackoboxSpeed: tv.speed,
+        trackoboxLastSync: nowIso,
+        lastSyncedDate: istDateStr,
+        lastSyncedTodayKm: tv.todayKm,
+        dailyKmLogs: logs.slice(0, 60),
+        updatedAt: nowIso,
+      };
+    });
+
+    db.vehicles = updatedVehicles;
+    writeDB(db);
+    broadcast({ type: 'LIVE_UPDATE', action: 'SAVE_VEHICLES', payload: updatedVehicles, fullData: db });
+
+    return {
+      success: true,
+      counts: v01Data.vehicle_list_count || {},
+      vehicles: updatedVehicles,
+      syncedAt: nowIso,
+    };
+  } catch (err) {
+    console.error('[TRACKOBOX SYNC ERROR]', err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+app.post('/api/trackobox/sync', async (req, res) => {
+  const result = await syncTrackoBoxVehicles();
+  res.json(result);
+});
+
+app.get('/api/trackobox/sync', async (req, res) => {
+  const result = await syncTrackoBoxVehicles();
+  res.json(result);
+});
+
 // Serve the lightning-fast production bundle directly to phones!
 if (fs.existsSync(DIST_DIR)) {
   // 1. Assets with hash in filename (e.g. /assets/index-CaLUr09n.css) can be safely cached
@@ -2013,6 +2190,16 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`  Phone & PC URL: http://192.168.1.23:${PORT}`);
   console.log(`  Local PC URL:   http://localhost:${PORT}`);
   console.log(`====================================================`);
+
+  // Auto-sync TrackoBox Daily KM on startup & every 15 minutes
+  setTimeout(() => {
+    syncTrackoBoxVehicles().then((r) => {
+      if (r.success) console.log('[TRACKOBOX] Initial sync complete:', r.counts);
+    });
+  }, 5000);
+  setInterval(() => {
+    syncTrackoBoxVehicles().catch(() => {});
+  }, 15 * 60 * 1000);
 
   // Auto-ping to prevent Render sleep during active usage
   const renderUrl = process.env.RENDER_EXTERNAL_URL || 'https://kvk-1.onrender.com';

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Truck,
   Plus,
@@ -27,6 +27,7 @@ import {
   Disc,
   Route,
   Save,
+  RefreshCw,
 } from 'lucide-react';
 import { Storage } from '../services/storage';
 import { formatCurrency, formatDate } from '../services/pdfService';
@@ -74,6 +75,29 @@ export default function VehiclesTab({
   const [toast, setToast] = useState('');
   const [copiedField, setCopiedField] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [syncingGps, setSyncingGps] = useState(false);
+
+  const handleSyncTrackoBox = async (silent = false) => {
+    setSyncingGps(true);
+    try {
+      const res = await fetch('/api/trackobox/sync', { method: 'POST' });
+      const data = await res.json();
+      if (data?.success && Array.isArray(data.vehicles)) {
+        persistVehicles(data.vehicles);
+        if (!silent) showToast('TrackoBox-லிருந்து இன்றைய KM தானாகப் புதுப்பிக்கப்பட்டது!');
+      } else if (!silent) {
+        showToast('TrackoBox sync failed: ' + (data?.error || 'Try again'));
+      }
+    } catch {
+      if (!silent) showToast('TrackoBox-ஐ இணைக்க முடியவில்லை');
+    } finally {
+      setSyncingGps(false);
+    }
+  };
+
+  useEffect(() => {
+    handleSyncTrackoBox(true);
+  }, []);
 
   // Odometer inline edit state
   const [editingOdo, setEditingOdo] = useState(false);
@@ -736,24 +760,37 @@ export default function VehiclesTab({
 
             {/* 2. DAILY KM RUN (FROM TRACKOBOX) */}
             <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div>
                   <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
                     <Route className="w-4 h-4 text-blue-600" />
-                    Daily KM Run (TrackoBox தினசரி ஓட்டம்)
+                    Daily KM Run (TrackoBox Auto)
                   </span>
-                  <span className="text-[10px] text-slate-400">
-                    TrackoBox-ல் பார்த்து தினசரி எவ்வளவு KM ஓடியது எனப் பதியவும்
+                  <span className="text-[10px] text-slate-500 font-semibold">
+                    {v.todayKm !== undefined
+                      ? `இன்றைய ஓட்டம்: ${v.todayKm} KM${v.trackoboxLocation ? ` • ${v.trackoboxLocation}` : ''}`
+                      : 'TrackoBox-லிருந்து தானாக அப்டேட் ஆகும்'}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsAddingDailyKm(!isAddingDailyKm)}
-                  className="px-2.5 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-black flex items-center gap-1"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Update</span>
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleSyncTrackoBox(false)}
+                    disabled={syncingGps}
+                    className="px-2 py-1.5 bg-emerald-600 text-white rounded-xl text-[11px] font-black flex items-center gap-1"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${syncingGps ? 'animate-spin' : ''}`} />
+                    <span>Sync</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingDailyKm(!isAddingDailyKm)}
+                    className="px-2 py-1.5 bg-blue-600 text-white rounded-xl text-[11px] font-black flex items-center gap-1"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Manual</span>
+                  </button>
+                </div>
               </div>
 
               {isAddingDailyKm && (
@@ -1655,20 +1692,31 @@ export default function VehiclesTab({
 
       {/* TrackoBox GPS Quick Card */}
       <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-3.5 shadow-md space-y-2.5 border border-indigo-900/60">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="font-black text-sm text-white">TrackoBox GPS (KVK Mandi)</h3>
-            <p className="text-[11px] text-indigo-300">வண்டி எண்ணை தொட்டு விவரங்களை பார்க்கவும்</p>
+            <p className="text-[11px] text-indigo-300">தினசரி KM தானாக TrackoBox-லிருந்து அப்டேட் ஆகும்</p>
           </div>
-          <a
-            href="https://app.trackobox.com/dashboard"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-xs flex items-center gap-1 shadow-xs"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>Open GPS</span>
-          </a>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleSyncTrackoBox(false)}
+              disabled={syncingGps}
+              className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-xl font-black text-xs flex items-center gap-1 shadow-xs"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncingGps ? 'animate-spin' : ''}`} />
+              <span>{syncingGps ? 'Syncing...' : 'Sync KM'}</span>
+            </button>
+            <a
+              href="https://app.trackobox.com/dashboard"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-xs flex items-center gap-1 shadow-xs"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Map</span>
+            </a>
+          </div>
         </div>
 
         <div className="flex items-center justify-between bg-slate-800/80 px-3 py-2 rounded-xl text-[11px] border border-indigo-900/50">
@@ -1744,10 +1792,28 @@ export default function VehiclesTab({
                     <Truck className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-mono font-black text-base text-slate-900 truncate">{vNo}</div>
+                    <div className="font-mono font-black text-base text-slate-900 truncate flex items-center gap-2">
+                      <span>{vNo}</span>
+                      {v.trackoboxStatus && (
+                        <span
+                          className={`text-[10px] font-sans font-black px-1.5 py-0.5 rounded ${
+                            v.trackoboxStatus.startsWith('RUN')
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {v.trackoboxStatus.split('-')[0].trim()}
+                        </span>
+                      )}
+                    </div>
                     <div className="text-xs text-slate-500 font-medium truncate">
-                      {v.vehicleName || 'Mandi Vehicle'}
-                      {Number(v.currentOdometer) > 0 ? ` • ${Number(v.currentOdometer).toLocaleString('en-IN')} KM` : ''}
+                      {Number(v.todayKm) > 0 ? (
+                        <span className="text-blue-700 font-bold">இன்று: {v.todayKm} KM</span>
+                      ) : (
+                        <span>{v.vehicleName || 'Mandi Vehicle'}</span>
+                      )}
+                      {Number(v.currentOdometer) > 0 ? ` • Odo: ${Number(v.currentOdometer).toLocaleString('en-IN')} KM` : ''}
+                      {v.trackoboxLocation ? ` • ${v.trackoboxLocation}` : ''}
                     </div>
                   </div>
                 </div>
