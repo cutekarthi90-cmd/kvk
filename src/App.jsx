@@ -7,6 +7,7 @@ import PurchaseScreen from './components/PurchaseScreen';
 import LedgerScreen from './components/LedgerScreen';
 import ItemsScreen from './components/ItemsScreen';
 import SettingsScreen from './components/SettingsScreen';
+import VehiclesTab from './components/VehiclesTab';
 import CustomerModal from './components/CustomerModal';
 import { Storage } from './services/storage';
 import { SyncService } from './services/syncService';
@@ -69,7 +70,7 @@ export default function App() {
           alerts.push({
             id: alertId,
             vehicleId: veh.id,
-            vehicleNumber: veh.vehicleNumber || 'Vehicle',
+            vehicleNumber: veh.vehicleNo || veh.vehicleNumber || 'Vehicle',
             vehicleName: veh.vehicleName || 'வாகனம்',
             docTitle,
             diffDays,
@@ -79,9 +80,9 @@ export default function App() {
         }
       };
 
-      checkDoc('INSURANCE', 'Insurance', veh.insuranceExpiry);
-      checkDoc('FC', 'FC', veh.fcExpiry);
-      checkDoc('DL', 'Driver DL', veh.driverDlExpiry);
+      checkDoc('INSURANCE', 'Insurance', veh.insuranceExpiryDate || veh.insuranceExpiry);
+      checkDoc('FC', 'FC', veh.fcExpiryDate || veh.fcExpiry);
+      checkDoc('DL', 'Driver DL', veh.licenseExpiryDate || veh.driverDlExpiry);
     });
 
     return alerts.sort((a, b) => a.diffDays - b.diffDays);
@@ -653,8 +654,7 @@ export default function App() {
             <div className="flex items-center gap-1 shrink-0">
               <button
                 onClick={() => {
-                  setLedgerSubTab('vehicles');
-                  setActiveTab('ledger');
+                  setActiveTab('vehicles');
                 }}
                 className="px-2.5 py-1 bg-white text-indigo-800 hover:bg-sky-50 text-xs font-black rounded-lg shadow-xs shrink-0 active:scale-95 transition-all"
               >
@@ -769,6 +769,18 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'vehicles' && (
+          <div className="p-3 pb-24">
+            <VehiclesTab
+              vehicles={vehicles}
+              expenses={expenses}
+              onSaveVehicles={handleSaveVehicles}
+              onDeleteVehicle={handleDeleteVehicle}
+              onSaveExpense={handleSaveExpense}
+            />
+          </div>
+        )}
+
         {activeTab === 'settings' && (
           <SettingsScreen
             shop={shop}
@@ -785,7 +797,8 @@ export default function App() {
       <BottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        dueInterestCount={dueInterestLoans.length + dueVehicleAlerts.length}
+        dueInterestCount={dueInterestLoans.length}
+        dueVehicleCount={dueVehicleAlerts.length}
       />
 
       <CustomerModal

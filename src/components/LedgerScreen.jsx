@@ -1083,8 +1083,10 @@ export default function LedgerScreen({
           {activeLedgerTab === 'vehicles' && (
             <VehiclesTab
               vehicles={vehicles}
+              expenses={expenses}
               onSaveVehicles={onSaveVehicles}
               onDeleteVehicle={onDeleteVehicle}
+              onSaveExpense={onSaveExpense}
             />
           )}
 

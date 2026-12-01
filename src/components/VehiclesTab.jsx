@@ -23,35 +23,71 @@ import {
   Car,
   KeyRound,
   ShieldAlert,
+  Wrench,
+  Fuel,
+  ChevronDown,
+  ChevronUp,
+  Gauge,
 } from 'lucide-react';
 import { Storage } from '../services/storage';
+import { formatCurrency, formatDate } from '../services/pdfService';
 import { openDirectWhatsApp } from '../services/shareService';
+
+const SERVICE_TYPES = [
+  'Oil & Filter Change',
+  'Tyre Management / Puncture',
+  'Auto Greasing',
+  'Brake / Clutch Work',
+  'Engine / Mechanical',
+  'Electrical / Battery',
+  'Body / Tinkering',
+  'General Service',
+  'Other',
+];
 
 export default function VehiclesTab({
   vehicles: externalVehicles,
+  expenses = [],
   onSaveVehicles,
   onDeleteVehicle,
+  onSaveExpense,
 }) {
   const [internalVehicles, setInternalVehicles] = useState(() => Storage.getVehicles());
   const vehicles = externalVehicles || internalVehicles;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState(null);
-  const [viewingPhoto, setViewingPhoto] = useState(null); // URL of license photo to view
+  const [viewingPhoto, setViewingPhoto] = useState(null); // { url, title }
   const [toast, setToast] = useState('');
   const [copiedField, setCopiedField] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [expandedServiceVehId, setExpandedServiceVehId] = useState(null);
 
-  // Form State
+  // Add Service Modal State
+  const [serviceVehicle, setServiceVehicle] = useState(null);
+  const [svcDate, setSvcDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [svcType, setSvcType] = useState('General Service');
+  const [svcAmount, setSvcAmount] = useState('');
+  const [svcKm, setSvcKm] = useState('');
+  const [svcNextKm, setSvcNextKm] = useState('');
+  const [svcNotes, setSvcNotes] = useState('');
+  const [svcPhoto, setSvcPhoto] = useState('');
+  const [svcAddToExpense, setSvcAddToExpense] = useState(true);
+
+  // Vehicle Form State
   const [vehicleNo, setVehicleNo] = useState('');
   const [vehicleName, setVehicleName] = useState('');
-  const [vehicleType, setVehicleType] = useState('Van'); // 'Van' | 'Lorry' | 'Tractor' | 'Bolero' | 'Other'
+  const [vehicleType, setVehicleType] = useState('Van');
   const [driverName, setDriverName] = useState('');
   const [driverPhone, setDriverPhone] = useState('');
+  const [insurancePolicyNo, setInsurancePolicyNo] = useState('');
   const [insuranceExpiryDate, setInsuranceExpiryDate] = useState('');
+  const [insurancePhoto, setInsurancePhoto] = useState('');
+  const [fcNumber, setFcNumber] = useState('');
   const [fcExpiryDate, setFcExpiryDate] = useState('');
+  const [fcPhoto, setFcPhoto] = useState('');
   const [licenseExpiryDate, setLicenseExpiryDate] = useState('');
-  const [licensePhoto, setLicensePhoto] = useState(''); // Base64 data URL
+  const [licensePhoto, setLicensePhoto] = useState('');
   const [notes, setNotes] = useState('');
   const [status, setStatus] = useState('ACTIVE');
 
@@ -111,23 +147,40 @@ export default function VehiclesTab({
     );
   };
 
-  // Summary counts
+  // Summary counts & totals (TrackoBox + Service + Diesel)
   const summary = useMemo(() => {
     let alertCount = 0;
     let expiredCount = 0;
+    let totalServiceCost = 0;
 
     vehicles.forEach((v) => {
-      [v.insuranceExpiryDate, v.fcExpiryDate, v.licenseExpiryDate].forEach((d) => {
+      const ins = v.insuranceExpiryDate || v.insuranceExpiry;
+      const fc = v.fcExpiryDate || v.fcExpiry;
+      const dl = v.licenseExpiryDate || v.driverDlExpiry;
+      [ins, fc, dl].forEach((d) => {
         const days = getDaysRemaining(d);
         if (days !== null) {
           if (days < 0) expiredCount++;
           else if (days <= 30) alertCount++;
         }
       });
+      (v.serviceHistory || []).forEach((s) => {
+        totalServiceCost += Number(s.amount) || 0;
+      });
     });
 
-    return { total: vehicles.length, alertCount, expiredCount };
-  }, [vehicles]);
+    const totalDieselCost = (expenses || [])
+      .filter((e) => e.category === 'diesel')
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+    return {
+      total: vehicles.length,
+      alertCount,
+      expiredCount,
+      totalServiceCost,
+      totalDieselCost,
+    };
+  }, [vehicles, expenses]);
 
   const handleOpenAdd = () => {
     setEditingVehicle(null);
@@ -136,8 +189,12 @@ export default function VehiclesTab({
     setVehicleType('Van');
     setDriverName('');
     setDriverPhone('');
+    setInsurancePolicyNo('');
     setInsuranceExpiryDate('');
+    setInsurancePhoto('');
+    setFcNumber('');
     setFcExpiryDate('');
+    setFcPhoto('');
     setLicenseExpiryDate('');
     setLicensePhoto('');
     setNotes('');
@@ -147,22 +204,26 @@ export default function VehiclesTab({
 
   const handleOpenEdit = (v) => {
     setEditingVehicle(v);
-    setVehicleNo(v.vehicleNo || '');
+    setVehicleNo(v.vehicleNo || v.vehicleNumber || '');
     setVehicleName(v.vehicleName || '');
     setVehicleType(v.vehicleType || 'Van');
     setDriverName(v.driverName || '');
     setDriverPhone(v.driverPhone || '');
-    setInsuranceExpiryDate(v.insuranceExpiryDate || '');
-    setFcExpiryDate(v.fcExpiryDate || '');
-    setLicenseExpiryDate(v.licenseExpiryDate || '');
-    setLicensePhoto(v.licensePhoto || '');
+    setInsurancePolicyNo(v.insurancePolicyNo || '');
+    setInsuranceExpiryDate(v.insuranceExpiryDate || v.insuranceExpiry || '');
+    setInsurancePhoto(v.insurancePhoto || '');
+    setFcNumber(v.fcNumber || '');
+    setFcExpiryDate(v.fcExpiryDate || v.fcExpiry || '');
+    setFcPhoto(v.fcPhoto || '');
+    setLicenseExpiryDate(v.licenseExpiryDate || v.driverDlExpiry || '');
+    setLicensePhoto(v.licensePhoto || v.dlPhoto || '');
     setNotes(v.notes || '');
     setStatus(v.status || 'ACTIVE');
     setIsModalOpen(true);
   };
 
-  // Image Upload & Compression Handler
-  const handlePhotoUpload = (e) => {
+  // Generic Image Upload & Compression Handler (works for DL, Insurance, FC, Service Bill)
+  const handleCompressedImageUpload = (e, setter, label) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -178,8 +239,8 @@ export default function VehiclesTab({
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
-        setLicensePhoto(compressedBase64);
-        showToast('ஓட்டுநர் உரிம புகைப்படம் சேர்க்கப்பட்டது!');
+        setter(compressedBase64);
+        showToast(`${label} புகைப்படம் சேர்க்கப்பட்டது!`);
       };
       img.src = event.target.result;
     };
@@ -193,17 +254,28 @@ export default function VehiclesTab({
       return;
     }
 
+    const cleanNo = vehicleNo.trim().toUpperCase();
     const payload = {
       id: editingVehicle ? editingVehicle.id : `veh-${Date.now()}`,
-      vehicleNo: vehicleNo.trim().toUpperCase(),
-      vehicleName: vehicleName.trim() || vehicleNo.trim().toUpperCase(),
+      vehicleNo: cleanNo,
+      vehicleNumber: cleanNo,
+      vehicleName: vehicleName.trim() || cleanNo,
       vehicleType,
       driverName: driverName.trim(),
       driverPhone: driverPhone.trim(),
+      insurancePolicyNo: insurancePolicyNo.trim(),
       insuranceExpiryDate,
+      insuranceExpiry: insuranceExpiryDate,
+      insurancePhoto,
+      fcNumber: fcNumber.trim(),
       fcExpiryDate,
+      fcExpiry: fcExpiryDate,
+      fcPhoto,
       licenseExpiryDate,
+      driverDlExpiry: licenseExpiryDate,
       licensePhoto,
+      dlPhoto: licensePhoto,
+      serviceHistory: editingVehicle?.serviceHistory || [],
       notes: notes.trim(),
       status,
       updatedAt: new Date().toISOString(),
@@ -226,6 +298,87 @@ export default function VehiclesTab({
 
     setIsModalOpen(false);
     showToast(editingVehicle ? 'வண்டி விவரம் திருத்தப்பட்டது!' : 'புதிய வண்டி சேர்க்கப்பட்டது!');
+  };
+
+  // Service Entry Handlers
+  const handleOpenAddService = (v) => {
+    setServiceVehicle(v);
+    setSvcDate(new Date().toISOString().split('T')[0]);
+    setSvcType('General Service');
+    setSvcAmount('');
+    setSvcKm('');
+    setSvcNextKm('');
+    setSvcNotes('');
+    setSvcPhoto('');
+    setSvcAddToExpense(true);
+  };
+
+  const handleSaveServiceEntry = (e) => {
+    e.preventDefault();
+    if (!serviceVehicle) return;
+    const numAmt = Number(svcAmount) || 0;
+    if (numAmt <= 0) {
+      showToast('சர்வீஸ் தொகையை உள்ளிடவும்!');
+      return;
+    }
+
+    const newService = {
+      id: `svc-${Date.now()}`,
+      date: svcDate,
+      type: svcType,
+      amount: numAmt,
+      kmReading: svcKm.trim(),
+      nextServiceKm: svcNextKm.trim(),
+      notes: svcNotes.trim(),
+      billPhoto: svcPhoto,
+      createdAt: new Date().toISOString(),
+    };
+
+    const updated = vehicles.map((v) =>
+      v.id === serviceVehicle.id
+        ? { ...v, serviceHistory: [newService, ...(v.serviceHistory || [])], updatedAt: new Date().toISOString() }
+        : v
+    );
+
+    if (onSaveVehicles) {
+      onSaveVehicles(updated);
+    } else {
+      setInternalVehicles(updated);
+      Storage.saveVehicles(updated);
+    }
+
+    if (svcAddToExpense && onSaveExpense) {
+      onSaveExpense({
+        id: `exp-${Date.now()}`,
+        date: svcDate,
+        category: 'others',
+        amount: numAmt,
+        paidTo: `${serviceVehicle.vehicleNo || serviceVehicle.vehicleNumber} (${svcType})`,
+        paymentMode: 'Cash',
+        notes: svcNotes.trim() || `${svcType}${svcKm ? ` @ ${svcKm} KM` : ''}`,
+        createdAt: new Date().toISOString(),
+      });
+    }
+
+    setExpandedServiceVehId(serviceVehicle.id);
+    setServiceVehicle(null);
+    showToast('சர்வீஸ் விவரம் சேமிக்கப்பட்டது!');
+  };
+
+  const handleDeleteServiceEntry = (vehId, svcId) => {
+    if (!confirm('இந்த சர்வீஸ் பதிவை நீக்க வேண்டுமா?')) return;
+    const updated = vehicles.map((v) =>
+      v.id === vehId
+        ? { ...v, serviceHistory: (v.serviceHistory || []).filter((s) => s.id !== svcId) }
+        : v
+    );
+    if (onSaveVehicles) {
+      onSaveVehicles(updated);
+    } else {
+      setInternalVehicles(updated);
+      Storage.saveVehicles(updated);
+    }
+    showToast('சர்வீஸ் பதிவு நீக்கப்பட்டது.');
   };
 
   const handleDeleteClick = (v) => {
@@ -280,31 +433,37 @@ export default function VehiclesTab({
 
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            3 Vehicles
+            {vehicles.length} Vehicles
           </span>
         </div>
 
-        {/* Live Status Summary Bar */}
+        {/* TrackoBox-style Summary Metrics Strip */}
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <div className="bg-slate-800/80 border border-slate-700/80 p-2 rounded-xl">
-            <span className="text-[10px] text-emerald-400 font-bold block flex items-center justify-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" /> Running
+            <span className="text-[10px] text-amber-300 font-bold block">
+              சர்வீஸ் செலவு
             </span>
-            <span className="text-base font-black text-white mt-0.5 block">0</span>
+            <span className="text-sm font-black text-white mt-0.5 block">
+              {formatCurrency(summary.totalServiceCost)}
+            </span>
           </div>
 
           <div className="bg-slate-800/80 border border-slate-700/80 p-2 rounded-xl">
-            <span className="text-[10px] text-cyan-400 font-bold block flex items-center justify-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse" /> Idling
+            <span className="text-[10px] text-cyan-300 font-bold block">
+              டீசல் செலவு
             </span>
-            <span className="text-base font-black text-white mt-0.5 block">1</span>
+            <span className="text-sm font-black text-white mt-0.5 block">
+              {formatCurrency(summary.totalDieselCost)}
+            </span>
           </div>
 
           <div className="bg-slate-800/80 border border-slate-700/80 p-2 rounded-xl">
-            <span className="text-[10px] text-rose-400 font-bold block flex items-center justify-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-rose-500" /> Stopped
+            <span className="text-[10px] text-rose-300 font-bold block">
+              ஆவண அலெர்ட்
             </span>
-            <span className="text-base font-black text-white mt-0.5 block">2</span>
+            <span className="text-sm font-black text-white mt-0.5 block">
+              {summary.expiredCount + summary.alertCount}
+            </span>
           </div>
         </div>
 
@@ -355,13 +514,13 @@ export default function VehiclesTab({
 
         {/* Open TrackoBox Portal Button */}
         <a
-          href="https://trackobit.com/login"
+          href="https://app.trackobox.com/dashboard"
           target="_blank"
           rel="noopener noreferrer"
           className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-black text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
         >
           <ExternalLink className="w-4 h-4" />
-          <span>OPEN TRACKOBOX GPS LIVE (நேரலை மேப்)</span>
+          <span>OPEN TRACKOBOX DASHBOARD (நேரலை GPS)</span>
         </a>
       </div>
 
@@ -401,13 +560,29 @@ export default function VehiclesTab({
       ) : (
         <div className="space-y-3">
           {vehicles.map((v) => {
-            const insDays = getDaysRemaining(v.insuranceExpiryDate);
-            const fcDays = getDaysRemaining(v.fcExpiryDate);
-            const dlDays = getDaysRemaining(v.licenseExpiryDate);
+            const vNo = v.vehicleNo || v.vehicleNumber || 'Vehicle';
+            const insDate = v.insuranceExpiryDate || v.insuranceExpiry || '';
+            const fcDate = v.fcExpiryDate || v.fcExpiry || '';
+            const dlDate = v.licenseExpiryDate || v.driverDlExpiry || '';
+            const dlPhotoUrl = v.licensePhoto || v.dlPhoto || '';
+            const insDays = getDaysRemaining(insDate);
+            const fcDays = getDaysRemaining(fcDate);
+            const dlDays = getDaysRemaining(dlDate);
             const hasUrgentAlert =
               (insDays !== null && insDays <= 30) ||
               (fcDays !== null && fcDays <= 30) ||
               (dlDays !== null && dlDays <= 30);
+
+            const svcList = v.serviceHistory || [];
+            const svcTotal = svcList.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+            const vehDieselTotal = (expenses || [])
+              .filter(
+                (e) =>
+                  e.category === 'diesel' &&
+                  (e.paidTo || '').toLowerCase().includes(vNo.toLowerCase())
+              )
+              .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const isSvcExpanded = expandedServiceVehId === v.id;
 
             return (
               <div
@@ -421,7 +596,7 @@ export default function VehiclesTab({
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono font-black text-slate-900 text-base bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
-                        {v.vehicleNo}
+                        {vNo}
                       </span>
                       <span className="font-bold text-slate-700 text-sm">{v.vehicleName}</span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
@@ -476,76 +651,170 @@ export default function VehiclesTab({
                   </div>
                 </div>
 
-                {/* Expiry Cards: Insurance, FC, Driving License */}
+                {/* Expiry & Document Photo Cards: Insurance, FC, Driving License */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   {/* Insurance */}
-                  <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-1">
+                  <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-1.5">
                     <div className="flex items-center justify-between text-slate-600 font-bold text-[11px]">
                       <span className="flex items-center gap-1">
                         <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
                         Insurance (காப்பீடு):
                       </span>
+                      {v.insurancePhoto && (
+                        <button
+                          type="button"
+                          onClick={() => setViewingPhoto({ url: v.insurancePhoto, title: `${vNo} - Insurance` })}
+                          className="text-[10px] font-black text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded flex items-center gap-0.5"
+                        >
+                          <Eye className="w-3 h-3" /> படம்
+                        </button>
+                      )}
                     </div>
                     <div className="font-extrabold text-slate-900 text-xs">
-                      {v.insuranceExpiryDate || 'தேதி இல்லை'}
+                      {insDate || 'தேதி இல்லை'}
                     </div>
-                    <div>{getStatusBadge(v.insuranceExpiryDate, 'Insurance')}</div>
+                    {v.insurancePolicyNo && (
+                      <div className="text-[10px] text-slate-500 font-mono truncate">
+                        Policy: {v.insurancePolicyNo}
+                      </div>
+                    )}
+                    <div>{getStatusBadge(insDate, 'Insurance')}</div>
                   </div>
 
                   {/* FC (Fitness Certificate) */}
-                  <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-1">
+                  <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-1.5">
                     <div className="flex items-center justify-between text-slate-600 font-bold text-[11px]">
                       <span className="flex items-center gap-1">
                         <FileText className="w-3.5 h-3.5 text-amber-600" />
                         FC (Fitness Cert):
                       </span>
+                      {v.fcPhoto && (
+                        <button
+                          type="button"
+                          onClick={() => setViewingPhoto({ url: v.fcPhoto, title: `${vNo} - FC Certificate` })}
+                          className="text-[10px] font-black text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded flex items-center gap-0.5"
+                        >
+                          <Eye className="w-3 h-3" /> படம்
+                        </button>
+                      )}
                     </div>
                     <div className="font-extrabold text-slate-900 text-xs">
-                      {v.fcExpiryDate || 'தேதி இல்லை'}
+                      {fcDate || 'தேதி இல்லை'}
                     </div>
-                    <div>{getStatusBadge(v.fcExpiryDate, 'FC')}</div>
+                    {v.fcNumber && (
+                      <div className="text-[10px] text-slate-500 font-mono truncate">
+                        FC No: {v.fcNumber}
+                      </div>
+                    )}
+                    <div>{getStatusBadge(fcDate, 'FC')}</div>
                   </div>
 
                   {/* Driving License */}
-                  <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-1">
+                  <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-1.5">
                     <div className="flex items-center justify-between text-slate-600 font-bold text-[11px]">
                       <span className="flex items-center gap-1">
                         <User className="w-3.5 h-3.5 text-emerald-600" />
                         License Renewal:
                       </span>
+                      {dlPhotoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setViewingPhoto({ url: dlPhotoUrl, title: `${vNo} - Driver License` })}
+                          className="text-[10px] font-black text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded flex items-center gap-0.5"
+                        >
+                          <Eye className="w-3 h-3" /> படம்
+                        </button>
+                      )}
                     </div>
                     <div className="font-extrabold text-slate-900 text-xs">
-                      {v.licenseExpiryDate || 'தேதி இல்லை'}
+                      {dlDate || 'தேதி இல்லை'}
                     </div>
-                    <div>{getStatusBadge(v.licenseExpiryDate, 'License')}</div>
+                    <div>{getStatusBadge(dlDate, 'License')}</div>
                   </div>
                 </div>
 
-                {/* Driving License Photo Row */}
-                <div className="flex items-center justify-between p-2.5 bg-slate-50/80 rounded-xl border border-slate-100 flex-wrap gap-2 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1">
-                      <Camera className="w-3.5 h-3.5 text-blue-600" />
-                      ஓட்டுநர் உரிம புகைப்படம் (DL Photo):
-                    </span>
-                    {v.licensePhoto ? (
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3" /> படம் உள்ளது
+                {/* Service Charge & Diesel Summary + Actions */}
+                <div className="p-2.5 bg-indigo-50/60 rounded-xl border border-indigo-200/80 space-y-2 text-xs">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-3">
+                      <span className="flex items-center gap-1 font-bold text-slate-700">
+                        <Wrench className="w-3.5 h-3.5 text-indigo-600" />
+                        சர்வீஸ் ({svcList.length}): <span className="text-indigo-900 font-black">{formatCurrency(svcTotal)}</span>
                       </span>
-                    ) : (
-                      <span className="text-[10px] text-slate-400">படம் இணைக்கப்படவில்லை</span>
-                    )}
+                      <span className="flex items-center gap-1 font-bold text-slate-700">
+                        <Fuel className="w-3.5 h-3.5 text-amber-600" />
+                        டீசல்: <span className="text-amber-900 font-black">{formatCurrency(vehDieselTotal)}</span>
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenAddService(v)}
+                        className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-black flex items-center gap-1 shadow-2xs active:scale-95"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Service Charge</span>
+                      </button>
+                      {svcList.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedServiceVehId(isSvcExpanded ? null : v.id)}
+                          className="px-2 py-1 bg-white border border-indigo-200 text-indigo-700 rounded-lg text-[11px] font-bold flex items-center gap-0.5"
+                        >
+                          <span>{isSvcExpanded ? 'Hide' : 'History'}</span>
+                          {isSvcExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
-                  {v.licensePhoto && (
-                    <button
-                      type="button"
-                      onClick={() => setViewingPhoto(v.licensePhoto)}
-                      className="px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-700 text-xs font-bold rounded-lg border border-slate-200 shadow-2xs flex items-center gap-1 active:scale-95 transition-all"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>படத்தை பெரிதாகப் பார் (View Photo)</span>
-                    </button>
+                  {/* Expanded Service History List */}
+                  {isSvcExpanded && svcList.length > 0 && (
+                    <div className="space-y-1.5 pt-2 border-t border-indigo-200/60 max-h-60 overflow-y-auto">
+                      {svcList.map((svc) => (
+                        <div
+                          key={svc.id}
+                          className="bg-white p-2 rounded-lg border border-indigo-100 flex items-center justify-between gap-2 text-[11px]"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-black text-slate-800 flex items-center gap-1.5 flex-wrap">
+                              <span>{svc.type}</span>
+                              <span className="text-[10px] font-normal text-slate-400">
+                                ({formatDate(svc.date)})
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-slate-500 flex items-center gap-2 flex-wrap">
+                              {svc.kmReading && <span>KM: {svc.kmReading}</span>}
+                              {svc.nextServiceKm && <span className="text-indigo-700 font-bold">Next: {svc.nextServiceKm} KM</span>}
+                              {svc.notes && <span>• {svc.notes}</span>}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="font-black text-indigo-900">{formatCurrency(svc.amount)}</span>
+                            {svc.billPhoto && (
+                              <button
+                                type="button"
+                                onClick={() => setViewingPhoto({ url: svc.billPhoto, title: `${vNo} - ${svc.type} Bill` })}
+                                className="p-1 bg-blue-50 text-blue-700 rounded border border-blue-200"
+                                title="View Service Bill"
+                              >
+                                <Eye className="w-3 h-3" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteServiceEntry(v.id, svc.id)}
+                              className="p-1 text-rose-500 hover:bg-rose-50 rounded"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
               </div>
@@ -633,31 +902,138 @@ export default function VehiclesTab({
                 </div>
               </div>
 
-              {/* Insurance & FC Expiry Dates */}
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
-                    Insurance முடிவு தேதி (Expiry)
-                  </label>
-                  <input
-                    type="date"
-                    value={insuranceExpiryDate}
-                    onChange={(e) => setInsuranceExpiryDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  />
+              {/* Insurance Details + Photo Upload */}
+              <div className="p-3 bg-blue-50/50 rounded-xl border border-blue-200 space-y-2">
+                <span className="text-[11px] font-black text-blue-900 uppercase flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                  Insurance விவரம் & ஆவணம் (Insurance Detail & Photo)
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">
+                      Policy No / Company
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Policy No"
+                      value={insurancePolicyNo}
+                      onChange={(e) => setInsurancePolicyNo(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">
+                      Insurance Expiry Date
+                    </label>
+                    <input
+                      type="date"
+                      value={insuranceExpiryDate}
+                      onChange={(e) => setInsuranceExpiryDate(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800"
+                    />
+                  </div>
                 </div>
+                {insurancePhoto ? (
+                  <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-blue-200">
+                    <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                      <CheckCircle className="w-3.5 h-3.5" /> Insurance படம் இணைக்கப்பட்டது
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setViewingPhoto({ url: insurancePhoto, title: 'Insurance Policy' })}
+                        className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-[10px] font-bold"
+                      >
+                        பார்
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInsurancePhoto('')}
+                        className="px-2 py-1 bg-rose-50 text-rose-600 rounded text-[10px] font-bold"
+                      >
+                        நீக்கு
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="py-2 px-3 bg-white border border-dashed border-blue-300 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer hover:bg-blue-50 text-blue-800 font-bold text-[11px]">
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Insurance ஆவணம் / போட்டோ அப்லோட் செய்யவும்</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleCompressedImageUpload(e, setInsurancePhoto, 'Insurance')}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
 
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
-                    FC முடிவு தேதி (Fitness Cert)
-                  </label>
-                  <input
-                    type="date"
-                    value={fcExpiryDate}
-                    onChange={(e) => setFcExpiryDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  />
+              {/* FC Details + Photo Upload */}
+              <div className="p-3 bg-amber-50/50 rounded-xl border border-amber-200 space-y-2">
+                <span className="text-[11px] font-black text-amber-900 uppercase flex items-center gap-1">
+                  <FileText className="w-3.5 h-3.5 text-amber-600" />
+                  FC விவரம் & ஆவணம் (FC Detail & Photo)
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">
+                      FC Number
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="FC No"
+                      value={fcNumber}
+                      onChange={(e) => setFcNumber(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">
+                      FC Expiry Date
+                    </label>
+                    <input
+                      type="date"
+                      value={fcExpiryDate}
+                      onChange={(e) => setFcExpiryDate(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800"
+                    />
+                  </div>
                 </div>
+                {fcPhoto ? (
+                  <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-amber-200">
+                    <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                      <CheckCircle className="w-3.5 h-3.5" /> FC படம் இணைக்கப்பட்டது
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setViewingPhoto({ url: fcPhoto, title: 'FC Certificate' })}
+                        className="px-2 py-1 bg-amber-50 text-amber-800 rounded text-[10px] font-bold"
+                      >
+                        பார்
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFcPhoto('')}
+                        className="px-2 py-1 bg-rose-50 text-rose-600 rounded text-[10px] font-bold"
+                      >
+                        நீக்கு
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="py-2 px-3 bg-white border border-dashed border-amber-300 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer hover:bg-amber-50 text-amber-900 font-bold text-[11px]">
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>FC ஆவணம் / போட்டோ அப்லோட் செய்யவும்</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleCompressedImageUpload(e, setFcPhoto, 'FC')}
+                      className="hidden"
+                    />
+                  </label>
+                )}
               </div>
 
               {/* Driving License Renewal Date */}
@@ -695,7 +1071,12 @@ export default function VehiclesTab({
                     <label className="py-1.5 px-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-50">
                       <Camera className="w-3.5 h-3.5 text-blue-600" />
                       <span>படத்தை மாற்றுக (Change Photo)</span>
-                      <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleCompressedImageUpload(e, setLicensePhoto, 'ஓட்டுநர் உரிம')}
+                        className="hidden"
+                      />
                     </label>
                   </div>
                 ) : (
@@ -703,7 +1084,12 @@ export default function VehiclesTab({
                     <Camera className="w-6 h-6 text-blue-600" />
                     <span className="font-bold text-blue-900 text-xs">போட்டோ எடுக்க அல்லது அப்லோட் செய்ய அழுத்தவும்</span>
                     <span className="text-[10px] text-slate-400">Take Camera Photo or Select Image</span>
-                    <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleCompressedImageUpload(e, setLicensePhoto, 'ஓட்டுநர் உரிம')}
+                      className="hidden"
+                    />
                   </label>
                 )}
               </div>
@@ -742,26 +1128,201 @@ export default function VehiclesTab({
         </div>
       )}
 
-      {/* 4. FULL PHOTO VIEWER MODAL */}
+      {/* 4. ADD SERVICE CHARGE MODAL */}
+      {serviceVehicle && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+          <div className="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-200 max-h-[90vh] flex flex-col">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50">
+              <h3 className="font-black text-indigo-950 text-sm flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-indigo-600" />
+                <span>Service Charge — {serviceVehicle.vehicleNo || serviceVehicle.vehicleNumber}</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setServiceVehicle(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveServiceEntry} className="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                    தேதி (Date) *
+                  </label>
+                  <input
+                    type="date"
+                    value={svcDate}
+                    onChange={(e) => setSvcDate(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-800"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                    தொகை (Amount ₹) *
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="0.00"
+                    value={svcAmount}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => setSvcAmount(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border-2 border-indigo-300 focus:border-indigo-600 rounded-xl font-black text-sm text-slate-900 focus:outline-none"
+                    required
+                    autoFocus
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                  சர்வீஸ் வகை (Service Type) *
+                </label>
+                <select
+                  value={svcType}
+                  onChange={(e) => setSvcType(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-800"
+                >
+                  {SERVICE_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                    தற்போதைய KM (Current KM)
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="எ.கா: 45200"
+                    value={svcKm}
+                    onChange={(e) => setSvcKm(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                    அடுத்த சர்வீஸ் KM (Next KM)
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="எ.கா: 50200"
+                    value={svcNextKm}
+                    onChange={(e) => setSvcNextKm(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-800"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                  குறிப்பு / ஒர்க்ஷாப் பெயர் (Notes)
+                </label>
+                <input
+                  type="text"
+                  placeholder="எ.கா: Erode Lorry Workshop - Oil & Filter"
+                  value={svcNotes}
+                  onChange={(e) => setSvcNotes(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-medium text-slate-800"
+                />
+              </div>
+
+              {/* Service Bill Photo Upload */}
+              <div className="p-2.5 bg-slate-50 rounded-xl border border-dashed border-slate-300 space-y-2">
+                <label className="block text-[11px] font-bold text-slate-700 uppercase">
+                  சர்வீஸ் பில் போட்டோ (Service Bill Photo)
+                </label>
+                {svcPhoto ? (
+                  <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-indigo-200">
+                    <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                      <CheckCircle className="w-3.5 h-3.5" /> பில் படம் இணைக்கப்பட்டது
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSvcPhoto('')}
+                      className="px-2 py-1 bg-rose-50 text-rose-600 rounded text-[10px] font-bold"
+                    >
+                      நீக்கு
+                    </button>
+                  </div>
+                ) : (
+                  <label className="py-2 px-3 bg-white border border-dashed border-indigo-300 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer hover:bg-indigo-50 text-indigo-800 font-bold text-[11px]">
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>சர்வீஸ் பில் போட்டோ எடுக்க / அப்லோட்</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleCompressedImageUpload(e, setSvcPhoto, 'சர்வீஸ் பில்')}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+
+              {onSaveExpense && (
+                <label className="flex items-center gap-2 p-2.5 bg-emerald-50 rounded-xl border border-emerald-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={svcAddToExpense}
+                    onChange={(e) => setSvcAddToExpense(e.target.checked)}
+                    className="w-4 h-4 text-emerald-600 rounded"
+                  />
+                  <span className="text-[11px] font-bold text-emerald-900">
+                    மண்டி செலவு கணக்கிலும் (Expenses Tab) தானாக சேர்க்கவும்
+                  </span>
+                </label>
+              )}
+
+              <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setServiceVehicle(null)}
+                  className="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black shadow-xs"
+                >
+                  Save Service
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 5. FULL PHOTO VIEWER MODAL */}
       {viewingPhoto && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in">
           <div className="relative max-w-xl w-full max-h-[90vh] flex flex-col items-center">
-            <button
-              type="button"
-              onClick={() => setViewingPhoto(null)}
-              className="absolute -top-12 right-0 p-2 bg-white/20 hover:bg-white/40 text-white rounded-full transition-all"
-            >
-              <X className="w-6 h-6" />
-            </button>
+            <div className="w-full flex items-center justify-between mb-2 text-white">
+              <span className="text-xs font-black">{viewingPhoto.title || 'Document Photo'}</span>
+              <button
+                type="button"
+                onClick={() => setViewingPhoto(null)}
+                className="p-2 bg-white/20 hover:bg-white/40 text-white rounded-full transition-all"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
             <img
-              src={viewingPhoto}
-              alt="Driving License Full"
-              className="rounded-2xl max-h-[80vh] w-auto object-contain border border-white/20 shadow-2xl"
+              src={viewingPhoto.url || viewingPhoto}
+              alt={viewingPhoto.title || 'Document'}
+              className="rounded-2xl max-h-[78vh] w-auto object-contain border border-white/20 shadow-2xl"
             />
             <div className="mt-3 flex items-center gap-3">
               <a
-                href={viewingPhoto}
-                download="KVK_Driver_License.jpg"
+                href={viewingPhoto.url || viewingPhoto}
+                download={`${(viewingPhoto.title || 'KVK_Vehicle_Doc').replace(/[^a-zA-Z0-9]/g, '_')}.jpg`}
                 className="px-4 py-2 bg-white text-slate-900 rounded-xl text-xs font-black shadow-lg"
               >
                 Download Photo
