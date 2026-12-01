@@ -352,9 +352,12 @@ export default function InterestTab({
     setTimeout(() => setToast(''), 3000);
   };
 
-  // Summary Metrics across all loans
+  // Summary Metrics across all loans (strictly for existing loans, ignoring orphan payments of deleted loans)
   const summary = useMemo(() => {
     let totalPrincipalBorrowed = 0;
+    let remainingPrincipal = 0;
+    let totalInterestPaid = 0;
+    let totalPrincipalRepaid = 0;
     let totalMonthlyInterest = 0;
     let totalAccruedInterestAll = 0;
     let totalPendingInterestAll = 0;
@@ -366,6 +369,10 @@ export default function InterestTab({
       const metrics = calculateLoanMetrics(l, loanPmts);
 
       totalPrincipalBorrowed += metrics.principalAmount;
+      remainingPrincipal += metrics.balancePrincipal;
+      totalInterestPaid += metrics.totalIntPaid;
+      totalPrincipalRepaid += metrics.totalPrinRepaid;
+
       if (!metrics.isClosed) {
         totalMonthlyInterest += metrics.monthlyInterest;
         activeLoansCount++;
@@ -375,17 +382,6 @@ export default function InterestTab({
       totalAccruedInterestAll += metrics.totalAccruedInterest;
       totalPendingInterestAll += metrics.pendingInterest;
     });
-
-    const totalInterestPaid = payments.reduce(
-      (sum, p) => sum + (Number(p.interestAmount) || 0),
-      0
-    );
-    const totalPrincipalRepaid = payments.reduce(
-      (sum, p) => sum + (Number(p.principalRepaid) || 0),
-      0
-    );
-
-    const remainingPrincipal = Math.max(0, totalPrincipalBorrowed - totalPrincipalRepaid);
 
     return {
       totalPrincipalBorrowed,

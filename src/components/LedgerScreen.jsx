@@ -70,6 +70,7 @@ export default function LedgerScreen({
     }
   }, [initialSubTab]);
   const [customerSubTab, setCustomerSubTab] = useState('regular'); // 'regular' | 'qsale' | 'all'
+  const [supplierSubTab, setSupplierSubTab] = useState('all'); // 'regular' | 'qpurchase' | 'all'
   const [statementFilter, setStatementFilter] = useState('ALL'); // 'ALL' | 'REGULAR' | 'Q_SALE'
   const [search, setSearch] = useState('');
   const [selectedCustomerId, setSelectedCustomerId] = useState(null);
@@ -309,29 +310,46 @@ export default function LedgerScreen({
     return Object.values(map).map((s) => {
       const qDue = Math.max(0, s.openingBalance + s.qPurchasesTotal - s.qPaid - s.qDiscount);
       const gstDue = Math.max(0, s.gstPurchasesTotal - s.gstPaid - s.gstDiscount);
+      const hasQPurchases = s.qPurchasesTotal > 0 || s.openingBalance > 0 || qDue > 0;
+      const hasGstPurchases = s.gstPurchasesTotal > 0 || gstDue > 0;
       return {
         ...s,
         qDue,
         gstDue,
+        hasQPurchases,
+        hasGstPurchases,
         netDue: qDue + gstDue,
       };
     });
   }, [purchases, savedSuppliers, supplierPayments]);
 
   const filteredSuppliers = useMemo(() => {
-    if (!search.trim()) return supplierList;
+    let list = supplierList;
+    if (supplierSubTab === 'regular') {
+      list = list.filter((s) => s.hasGstPurchases);
+    } else if (supplierSubTab === 'qpurchase') {
+      list = list.filter((s) => s.hasQPurchases);
+    }
+
+    if (!search.trim()) return list;
     const q = search.toLowerCase();
-    return supplierList.filter(
+    return list.filter(
       (s) =>
         s.name.toLowerCase().includes(q) ||
         (s.phone && s.phone.includes(q)) ||
         (s.gstin && s.gstin.toLowerCase().includes(q))
     );
-  }, [supplierList, search]);
+  }, [supplierList, supplierSubTab, search]);
 
   const totalSupplierPayable = useMemo(() => {
+    if (supplierSubTab === 'regular') {
+      return supplierList.reduce((sum, s) => sum + Math.max(0, s.gstDue), 0);
+    }
+    if (supplierSubTab === 'qpurchase') {
+      return supplierList.reduce((sum, s) => sum + Math.max(0, s.qDue), 0);
+    }
     return supplierList.reduce((sum, s) => sum + Math.max(0, s.netDue), 0);
-  }, [supplierList]);
+  }, [supplierList, supplierSubTab]);
 
   const selectedSupplier = useMemo(() => {
     if (!selectedSupplierName) return null;
@@ -963,77 +981,77 @@ export default function LedgerScreen({
       ) : (
         /* MASTER DIRECTORY: CUSTOMERS VS SUPPLIERS TAB */
         <div className="p-3 space-y-3">
-          {/* Top Switcher: 5 Tabs - Customer, Supplier, Expenses, Interest, Vehicles */}
-          <div className="bg-white p-1 rounded-xl border border-slate-200 shadow-xs grid grid-cols-5 gap-1">
+          {/* Top Switcher: 5 Tabs - Clean horizontal scroll on mobile so labels never overlap */}
+          <div className="bg-white p-1.5 rounded-xl border border-slate-200 shadow-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button
               onClick={() => {
                 setActiveLedgerTab('customers');
                 setSearch('');
               }}
-              className={`py-2 text-[10px] sm:text-xs font-black rounded-lg transition-all flex flex-col items-center justify-center gap-1 ${
+              className={`shrink-0 px-3 py-2 text-xs font-black rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeLedgerTab === 'customers'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              <User className="w-3.5 h-3.5" />
-              <span className="truncate">Customers ({customers.length})</span>
+              <User className="w-3.5 h-3.5 shrink-0" />
+              <span>Customers ({customers.length})</span>
             </button>
             <button
               onClick={() => {
                 setActiveLedgerTab('suppliers');
                 setSearch('');
               }}
-              className={`py-2 text-[10px] sm:text-xs font-black rounded-lg transition-all flex flex-col items-center justify-center gap-1 ${
+              className={`shrink-0 px-3 py-2 text-xs font-black rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeLedgerTab === 'suppliers'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              <Truck className="w-3.5 h-3.5" />
-              <span className="truncate">Suppliers ({supplierList.length})</span>
+              <Truck className="w-3.5 h-3.5 shrink-0" />
+              <span>Suppliers ({supplierList.length})</span>
             </button>
             <button
               onClick={() => {
                 setActiveLedgerTab('expenses');
                 setSearch('');
               }}
-              className={`py-2 text-[10px] sm:text-xs font-black rounded-lg transition-all flex flex-col items-center justify-center gap-1 ${
+              className={`shrink-0 px-3 py-2 text-xs font-black rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeLedgerTab === 'expenses'
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              <Fuel className="w-3.5 h-3.5 text-amber-500" />
-              <span className="truncate">Expenses (செலவு)</span>
+              <Fuel className={`w-3.5 h-3.5 shrink-0 ${activeLedgerTab === 'expenses' ? 'text-white' : 'text-amber-500'}`} />
+              <span>Expenses</span>
             </button>
             <button
               onClick={() => {
                 setActiveLedgerTab('interest');
                 setSearch('');
               }}
-              className={`py-2 text-[10px] sm:text-xs font-black rounded-lg transition-all flex flex-col items-center justify-center gap-1 ${
+              className={`shrink-0 px-3 py-2 text-xs font-black rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeLedgerTab === 'interest'
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-amber-700 text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              <Coins className="w-3.5 h-3.5 text-yellow-500" />
-              <span className="truncate">Interest (வட்டி)</span>
+              <Coins className={`w-3.5 h-3.5 shrink-0 ${activeLedgerTab === 'interest' ? 'text-white' : 'text-yellow-500'}`} />
+              <span>Interest</span>
             </button>
             <button
               onClick={() => {
                 setActiveLedgerTab('vehicles');
                 setSearch('');
               }}
-              className={`py-2 text-[10px] sm:text-xs font-black rounded-lg transition-all flex flex-col items-center justify-center gap-1 ${
+              className={`shrink-0 px-3 py-2 text-xs font-black rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeLedgerTab === 'vehicles'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              <Car className="w-3.5 h-3.5 text-amber-400" />
-              <span className="truncate">Vehicles ({vehicles.length})</span>
+              <Car className={`w-3.5 h-3.5 shrink-0 ${activeLedgerTab === 'vehicles' ? 'text-white' : 'text-indigo-500'}`} />
+              <span>Vehicles ({vehicles.length})</span>
             </button>
           </div>
 
@@ -1258,16 +1276,65 @@ export default function LedgerScreen({
           {activeLedgerTab === 'suppliers' && (
             <>
               {/* Supplier Total Payable Banner */}
-              <div className="bg-gradient-to-r from-amber-700 to-orange-800 rounded-2xl p-4 text-white shadow-md">
-                <div className="text-xs text-amber-200 font-medium uppercase tracking-wider">
-                  Total Supplier Payable (கொள்முதல் கொடுக்க வேண்டிய பாக்கி)
+              <div
+                className={`rounded-2xl p-4 text-white shadow-md transition-all ${
+                  supplierSubTab === 'qpurchase'
+                    ? 'bg-gradient-to-r from-purple-700 to-indigo-800'
+                    : supplierSubTab === 'regular'
+                    ? 'bg-gradient-to-r from-blue-700 to-indigo-800'
+                    : 'bg-gradient-to-r from-amber-700 to-orange-800'
+                }`}
+              >
+                <div className="text-xs text-white/80 font-medium uppercase tracking-wider">
+                  {supplierSubTab === 'qpurchase'
+                    ? 'Q-Purchase Supplier Payable (கொட்டேஷன் பாக்கி)'
+                    : supplierSubTab === 'regular'
+                    ? 'Regular GST Supplier Payable (GST பாக்கி)'
+                    : 'Total Supplier Payable (மொத்த கொள்முதல் பாக்கி)'}
                 </div>
                 <div className="text-2xl font-black mt-1">
                   {formatCurrency(totalSupplierPayable)}
                 </div>
-                <div className="text-[11px] text-amber-200/80 mt-1">
-                  Across {supplierList.length} suppliers (including opening balance)
+                <div className="text-[11px] text-white/75 mt-1">
+                  Across {filteredSuppliers.length} suppliers listed
                 </div>
+              </div>
+
+              {/* Supplier Sub-Tabs: Regular vs Q-Purchase vs All */}
+              <div className="bg-slate-100 p-1 rounded-xl flex gap-1 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setSupplierSubTab('regular')}
+                  className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
+                    supplierSubTab === 'regular'
+                      ? 'bg-blue-600 text-white shadow-xs font-black'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                  }`}
+                >
+                  <span>🏢 Regular ({supplierList.filter((s) => s.hasGstPurchases).length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSupplierSubTab('qpurchase')}
+                  className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
+                    supplierSubTab === 'qpurchase'
+                      ? 'bg-purple-600 text-white shadow-xs font-black'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                  }`}
+                >
+                  <span>📦 Q-Purchase ({supplierList.filter((s) => s.hasQPurchases).length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSupplierSubTab('all')}
+                  className={`px-3 py-2 rounded-lg flex items-center justify-center gap-1 transition-all ${
+                    supplierSubTab === 'all'
+                      ? 'bg-amber-600 text-white shadow-xs font-black'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                  }`}
+                >
+                  <span>All ({supplierList.length})</span>
+                </button>
               </div>
 
               {/* Search Suppliers & Add Supplier Button */}
@@ -1344,14 +1411,34 @@ export default function LedgerScreen({
 
                       <div className="text-right shrink-0">
                         <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                          Total Due
+                          {supplierSubTab === 'qpurchase'
+                            ? 'Q-Purchase Due'
+                            : supplierSubTab === 'regular'
+                            ? 'GST Due'
+                            : 'Total Due'}
                         </span>
                         <span
                           className={`text-sm font-extrabold ${
-                            s.netDue > 0 ? 'text-amber-700' : 'text-emerald-600'
+                            (supplierSubTab === 'qpurchase'
+                              ? s.qDue
+                              : supplierSubTab === 'regular'
+                              ? s.gstDue
+                              : s.netDue) > 0
+                              ? supplierSubTab === 'qpurchase'
+                                ? 'text-purple-700'
+                                : supplierSubTab === 'regular'
+                                ? 'text-blue-700'
+                                : 'text-amber-700'
+                              : 'text-emerald-600'
                           }`}
                         >
-                          {formatCurrency(s.netDue)}
+                          {formatCurrency(
+                            supplierSubTab === 'qpurchase'
+                              ? s.qDue
+                              : supplierSubTab === 'regular'
+                              ? s.gstDue
+                              : s.netDue
+                          )}
                         </span>
                       </div>
 

@@ -134,8 +134,9 @@ export default function PurchaseScreen({
   const numFreight = Number(freightCharges) || 0;
 
   const grandTotal = useMemo(() => {
-    return Math.max(0, subTotal + numFreight - numDiscount);
-  }, [subTotal, numFreight, numDiscount]);
+    const addedFreight = freightStatus === 'NOT_PAID' ? numFreight : 0;
+    return Math.max(0, subTotal + addedFreight - numDiscount);
+  }, [subTotal, numFreight, freightStatus, numDiscount]);
 
   const resetForm = () => {
     setCart([]);
@@ -887,7 +888,9 @@ export default function PurchaseScreen({
               </div>
 
               <span className="text-[10px] text-blue-700 block">
-                Transport / Lorry freight added to total payable bill amount
+                {freightStatus === 'PAID'
+                  ? '✓ PAID தேர்ந்தெடுக்கப்பட்டது: வண்டி வாடகை பில் தொகையில் சேராது (Not added to bill).'
+                  : '✗ NOT PAID தேர்ந்தெடுக்கப்பட்டது: வண்டி வாடகை பில் தொகையில் சேரும் (Added to bill).'}
               </span>
             </div>
 
@@ -922,9 +925,21 @@ export default function PurchaseScreen({
               </div>
 
               {numFreight > 0 && (
-                <div className="flex items-center justify-between text-blue-700 font-bold">
-                  <span>(+) Freight Charges (வண்டி வாடகை):</span>
-                  <span>+₹{numFreight.toFixed(2)}</span>
+                <div
+                  className={`flex items-center justify-between font-bold ${
+                    freightStatus === 'PAID' ? 'text-emerald-700' : 'text-blue-700'
+                  }`}
+                >
+                  <span>
+                    {freightStatus === 'PAID'
+                      ? 'Freight (வண்டி வாடகை - PAID, பில்லில் சேராது):'
+                      : '(+) Freight Charges (வண்டி வாடகை - தரவேண்டும்):'}
+                  </span>
+                  <span>
+                    {freightStatus === 'PAID'
+                      ? `₹${numFreight.toFixed(2)} (Excluded)`
+                      : `+₹${numFreight.toFixed(2)}`}
+                  </span>
                 </div>
               )}
 

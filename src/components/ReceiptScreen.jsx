@@ -24,6 +24,8 @@ import { Storage } from '../services/storage';
 export default function ReceiptScreen({
   customers = [],
   receipts = [],
+  sales = [],
+  salesReturns = [],
   shop = {},
   suppliers: externalSuppliers,
   supplierPayments: externalSupplierPayments,
@@ -41,6 +43,7 @@ export default function ReceiptScreen({
   // Customer Receipt states
   const [selectedCustomerId, setSelectedCustomerId] = useState(preselectedCustomerId || '');
   const [customerSearch, setCustomerSearch] = useState('');
+  const [isQReceipt, setIsQReceipt] = useState(true); // Default Q-Receipt (matches Q-Sales default)
 
   // Supplier Payment states
   const [internalSuppliers, setInternalSuppliers] = useState(() => Storage.getSuppliers());
@@ -94,8 +97,18 @@ export default function ReceiptScreen({
 
   const customerBalance = useMemo(() => {
     if (!selectedCustomerId) return { netDue: 0, totalSales: 0, totalPaid: 0 };
-    return Storage.getCustomerBalance(selectedCustomerId);
-  }, [selectedCustomerId, receipts]);
+    return Storage.getCustomerBalance(selectedCustomerId, 'ALL', sales, receipts, salesReturns);
+  }, [selectedCustomerId, sales, receipts, salesReturns]);
+
+  const customerQBalance = useMemo(() => {
+    if (!selectedCustomerId) return { netDue: 0, totalSales: 0, totalPaid: 0 };
+    return Storage.getCustomerBalance(selectedCustomerId, 'Q_SALE', sales, receipts, salesReturns);
+  }, [selectedCustomerId, sales, receipts, salesReturns]);
+
+  const customerRegBalance = useMemo(() => {
+    if (!selectedCustomerId) return { netDue: 0, totalSales: 0, totalPaid: 0 };
+    return Storage.getCustomerBalance(selectedCustomerId, 'REGULAR', sales, receipts, salesReturns);
+  }, [selectedCustomerId, sales, receipts, salesReturns]);
 
   const supplierBalance = useMemo(() => {
     if (!selectedSupplierName) return { totalPurchases: 0, totalPaid: 0, netDue: 0 };
@@ -118,13 +131,17 @@ export default function ReceiptScreen({
   };
 
   // Text generator for Customer Receipt
-  const getCustomerReceiptText = (receipt, customer) => {
-    const bal = Storage.getCustomerBalance(customer?.id || receipt.customerId);
+  const getCustomerReceiptText = (receipt, customer, overrideReceipts = null) => {
+    const typeFilter = (receipt.isQSale || receipt.billType === 'Q_SALE') ? 'Q_SALE' : 'REGULAR';
+    const recList = overrideReceipts || receipts;
+    const bal = Storage.getCustomerBalance(customer?.id || receipt.customerId, typeFilter, sales, recList, salesReturns);
+    const allBal = Storage.getCustomerBalance(customer?.id || receipt.customerId, 'ALL', sales, recList, salesReturns);
+    const typeLabel = typeFilter === 'Q_SALE' ? 'Q-RECEIPT (Q-Sale வரவு)' : 'REGULAR RECEIPT (GST வரவு)';
     return (
       `🌾 *${shop.name || 'KVK THANIYA MANDI'}* 🌾\n` +
       `No.2/1, P.R.S. Road, Mukasipidariyur, CHENNIMALAI\n` +
       `Cell: 94866 - 68732 / 94439 - 95160\n\n` +
-      `*PAYMENT RECEIPT VOUCHER (வரவு)*\n` +
+      `*${typeLabel}*\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
       `Receipt No: *No. ${receipt.receiptNo}*\n` +
       `Date: ${formatDate(receipt.date)}\n` +
@@ -133,7 +150,8 @@ export default function ReceiptScreen({
       `*Amount Received: Rs. ${Number(receipt.amount).toFixed(2)}*\n` +
       `Payment Mode: *${receipt.paymentMode || 'Cash'}* ${receipt.notes ? `(${receipt.notes})` : ''}\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
-      `*Current Balance Due: Rs. ${Number(bal.netDue).toFixed(2)}*\n` +
+      `*${typeFilter === 'Q_SALE' ? 'Q-Sale Balance Due' : 'Regular Balance Due'}: Rs. ${Number(bal.netDue).toFixed(2)}*\n` +
+      `*Total Net Balance Due: Rs. ${Number(allBal.netDue).toFixed(2)}*\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
       `Thank you for your payment!`
     );
@@ -161,7 +179,7 @@ export default function ReceiptScreen({
   };
 
   // SHARE TO WHATSAPP (Direct to Contact Number without Contact Picker)
-  const handleShareWhatsApp = (voucher) => {
+  const handleShareWhatsApp = (voucher, overrideReceipts = null) => {
     const isCust = voucher.type !== 'supplier';
     const phone = isCust ? voucher.customerPhone : voucher.supplierPhone;
     if (!phone) {
@@ -175,7 +193,7 @@ export default function ReceiptScreen({
           name: voucher.customerName,
           phone: voucher.customerPhone,
         };
-        const whatsappMsg = getCustomerReceiptText(voucher, customer);
+        const whatsappMsg = getCustomerReceiptText(voucher, customer, overrideReceipts);
         openDirectWhatsApp(customer.phone, whatsappMsg);
       } else {
         const remainingDue = Math.max(0, supplierBalance.netDue - Number(voucher.amount));
@@ -251,7 +269,9 @@ export default function ReceiptScreen({
       const newReceipt = {
         id: `rec-${Date.now()}`,
         type: 'customer',
-        receiptNo: autoReceiptNo,
+        receiptNo: isQReceipt ? `Q-${autoReceiptNo}` : autoReceiptNo,
+        isQSale: isQReceipt,
+        billType: isQReceipt ? 'Q_SALE' : 'REGULAR',
         date,
         createdAt: new Date().toISOString(),
         customerId: selectedCustomerId,
@@ -259,14 +279,14 @@ export default function ReceiptScreen({
         customerPhone: selectedCustomer?.phone,
         amount: numAmount,
         paymentMode,
-        paymentFor,
+        paymentFor: isQReceipt ? 'Q_SALE' : 'REGULAR',
         notes: notes.trim(),
       };
 
       onSaveReceipt(newReceipt);
       setLastSavedVoucher(newReceipt);
-      showToast(`Receipt No. ${newReceipt.receiptNo} saved!`);
-      await handleShareWhatsApp(newReceipt);
+      showToast(`${isQReceipt ? 'Q-Receipt' : 'Regular Receipt'} No. ${newReceipt.receiptNo} saved!`);
+      await handleShareWhatsApp(newReceipt, [newReceipt, ...receipts]);
       resetForm();
     } else {
       // Supplier Payment
@@ -483,11 +503,17 @@ export default function ReceiptScreen({
                         <span
                           className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
                             isCust
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? (rec.isQSale || rec.billType === 'Q_SALE')
+                                ? 'bg-purple-100 text-purple-800'
+                                : 'bg-blue-100 text-blue-800'
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
-                          {isCust ? 'Customer வரவு' : 'Supplier பற்று'}
+                          {isCust
+                            ? (rec.isQSale || rec.billType === 'Q_SALE')
+                              ? '📦 Q-Receipt (வரவு)'
+                              : '🏢 Regular Receipt (வரவு)'
+                            : 'Supplier பற்று'}
                         </span>
                       </div>
                       <div className="text-xs font-bold text-slate-700 mt-0.5">
@@ -587,6 +613,41 @@ export default function ReceiptScreen({
             </button>
           </div>
 
+          {/* Customer Receipt Type Toggle: Q-Receipt vs Regular Receipt */}
+          {entryType === 'customer' && (
+            <div className="bg-white p-1.5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setIsQReceipt(true)}
+                  className={`flex-1 py-2 px-2 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all ${
+                    isQReceipt
+                      ? 'bg-purple-700 text-white shadow-xs'
+                      : 'bg-slate-50 text-slate-600 hover:bg-purple-50'
+                  }`}
+                >
+                  <span>📦 Q-Receipt (Q-Sale வரவு)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsQReceipt(false)}
+                  className={`flex-1 py-2 px-2 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all ${
+                    !isQReceipt
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-50 text-slate-600 hover:bg-blue-50'
+                  }`}
+                >
+                  <span>🏢 Regular Receipt (GST வரவு)</span>
+                </button>
+              </div>
+              <p className="text-[10px] text-center font-semibold text-slate-500">
+                {isQReceipt
+                  ? '✓ Q-Sale பாக்கியில் கழியும் (Deducts from Q-Sale Balance)'
+                  : '✓ Regular GST பாக்கியில் கழியும் (Deducts from Regular GST Balance)'}
+              </p>
+            </div>
+          )}
+
           {/* Top Bar: Number & Date */}
           <div className="bg-white rounded-xl p-3 border border-slate-200 shadow-xs flex items-center justify-between gap-3">
             <div>
@@ -597,10 +658,14 @@ export default function ReceiptScreen({
                 <span className="text-xs font-bold text-slate-400">#</span>
                 <span
                   className={`font-black text-lg ${
-                    entryType === 'customer' ? 'text-emerald-600' : 'text-amber-700'
+                    entryType === 'customer'
+                      ? isQReceipt
+                        ? 'text-purple-700'
+                        : 'text-blue-600'
+                      : 'text-amber-700'
                   }`}
                 >
-                  {voucherNo}
+                  {entryType === 'customer' && isQReceipt ? `Q-${voucherNo}` : voucherNo}
                 </span>
               </div>
             </div>
@@ -637,48 +702,60 @@ export default function ReceiptScreen({
 
               {/* If Customer Selected: Show Name clearly with details and Change button */}
               {selectedCustomer ? (
-                <div className="p-3 bg-emerald-50 rounded-xl border-2 border-emerald-400 flex items-center justify-between text-xs animate-in fade-in duration-150">
-                  <div>
-                    <div className="text-[10px] uppercase font-black text-emerald-700 tracking-wider flex items-center gap-1">
-                      <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                      Selected Customer
+                <div className="space-y-2">
+                  <div className="p-3 bg-emerald-50 rounded-xl border-2 border-emerald-400 flex items-center justify-between text-xs animate-in fade-in duration-150">
+                    <div>
+                      <div className="text-[10px] uppercase font-black text-emerald-700 tracking-wider flex items-center gap-1">
+                        <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                        Selected Customer
+                      </div>
+                      <div className="font-black text-slate-900 text-base mt-0.5">
+                        {selectedCustomer.name}
+                      </div>
+                      <div className="text-xs text-slate-600 flex items-center gap-1 mt-0.5 font-semibold">
+                        <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                        {selectedCustomer.phone}
+                        {selectedCustomer.address && (
+                          <span className="text-slate-500 font-normal truncate max-w-[150px]">
+                            • {selectedCustomer.address}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <div className="font-black text-slate-900 text-base mt-0.5">
-                      {selectedCustomer.name}
-                    </div>
-                    <div className="text-xs text-slate-600 flex items-center gap-1 mt-0.5 font-semibold">
-                      <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                      {selectedCustomer.phone}
-                      {selectedCustomer.address && (
-                        <span className="text-slate-500 font-normal truncate max-w-[150px]">
-                          • {selectedCustomer.address}
-                        </span>
-                      )}
+
+                    <div className="text-right shrink-0">
+                      <span className="text-[10px] uppercase text-slate-500 block font-bold">
+                        Total Due
+                      </span>
+                      <span
+                        className={`font-black text-sm block ${
+                          customerBalance.netDue > 0 ? 'text-red-600' : 'text-emerald-600'
+                        }`}
+                      >
+                        {formatCurrency(customerBalance.netDue)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCustomerId('');
+                          setCustomerSearch('');
+                        }}
+                        className="mt-1 px-2.5 py-1 bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-300 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1"
+                      >
+                        <X className="w-3 h-3" />
+                        Change
+                      </button>
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <span className="text-[10px] uppercase text-slate-500 block font-bold">
-                      Balance Due
+                  {/* Split Customer Balances: Q-Sale vs Regular GST */}
+                  <div className="flex items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs font-bold">
+                    <span className="text-purple-700 bg-purple-100 px-2 py-1 rounded-lg border border-purple-200 flex-1 text-center">
+                      🟣 Q-Sale பாக்கி: {formatCurrency(customerQBalance.netDue)}
                     </span>
-                    <span
-                      className={`font-black text-sm block ${
-                        customerBalance.netDue > 0 ? 'text-red-600' : 'text-emerald-600'
-                      }`}
-                    >
-                      {formatCurrency(customerBalance.netDue)}
+                    <span className="text-blue-700 bg-blue-100 px-2 py-1 rounded-lg border border-blue-200 flex-1 text-center">
+                      🔵 Regular பாக்கி: {formatCurrency(customerRegBalance.netDue)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCustomerId('');
-                        setCustomerSearch('');
-                      }}
-                      className="mt-1 px-2.5 py-1 bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-300 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1"
-                    >
-                      <X className="w-3 h-3" />
-                      Change
-                    </button>
                   </div>
                 </div>
               ) : (

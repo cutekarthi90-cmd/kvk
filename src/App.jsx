@@ -694,6 +694,8 @@ export default function App() {
           <ReceiptScreen
             customers={customers}
             receipts={receipts}
+            sales={sales}
+            salesReturns={salesReturns}
             shop={shop}
             suppliers={suppliers}
             supplierPayments={supplierPayments}
