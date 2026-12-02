@@ -97,18 +97,18 @@ export default function ReceiptScreen({
 
   const customerBalance = useMemo(() => {
     if (!selectedCustomerId) return { netDue: 0, totalSales: 0, totalPaid: 0 };
-    return Storage.getCustomerBalance(selectedCustomerId, 'ALL', sales, receipts, salesReturns);
-  }, [selectedCustomerId, sales, receipts, salesReturns]);
+    return Storage.getCustomerBalance(selectedCustomerId, 'ALL', sales, receipts, salesReturns, selectedCustomer);
+  }, [selectedCustomerId, selectedCustomer, sales, receipts, salesReturns]);
 
   const customerQBalance = useMemo(() => {
     if (!selectedCustomerId) return { netDue: 0, totalSales: 0, totalPaid: 0 };
-    return Storage.getCustomerBalance(selectedCustomerId, 'Q_SALE', sales, receipts, salesReturns);
-  }, [selectedCustomerId, sales, receipts, salesReturns]);
+    return Storage.getCustomerBalance(selectedCustomerId, 'Q_SALE', sales, receipts, salesReturns, selectedCustomer);
+  }, [selectedCustomerId, selectedCustomer, sales, receipts, salesReturns]);
 
   const customerRegBalance = useMemo(() => {
     if (!selectedCustomerId) return { netDue: 0, totalSales: 0, totalPaid: 0 };
-    return Storage.getCustomerBalance(selectedCustomerId, 'REGULAR', sales, receipts, salesReturns);
-  }, [selectedCustomerId, sales, receipts, salesReturns]);
+    return Storage.getCustomerBalance(selectedCustomerId, 'REGULAR', sales, receipts, salesReturns, selectedCustomer);
+  }, [selectedCustomerId, selectedCustomer, sales, receipts, salesReturns]);
 
   const supplierBalance = useMemo(() => {
     if (!selectedSupplierName) return { totalPurchases: 0, totalPaid: 0, netDue: 0 };
@@ -133,9 +133,14 @@ export default function ReceiptScreen({
   // Text generator for Customer Receipt
   const getCustomerReceiptText = (receipt, customer, overrideReceipts = null) => {
     const typeFilter = (receipt.isQSale || receipt.billType === 'Q_SALE') ? 'Q_SALE' : 'REGULAR';
-    const recList = overrideReceipts || receipts;
-    const bal = Storage.getCustomerBalance(customer?.id || receipt.customerId, typeFilter, sales, recList, salesReturns);
-    const allBal = Storage.getCustomerBalance(customer?.id || receipt.customerId, 'ALL', sales, recList, salesReturns);
+    const rawList = overrideReceipts || receipts;
+    const recList = rawList.some((r) => r.id === receipt.id)
+      ? rawList
+      : [receipt, ...rawList];
+    const custId = customer?.id || receipt.customerId;
+    const custObj = customers.find((c) => c.id === custId) || customer;
+    const bal = Storage.getCustomerBalance(custId, typeFilter, sales, recList, salesReturns, custObj);
+    const allBal = Storage.getCustomerBalance(custId, 'ALL', sales, recList, salesReturns, custObj);
     const typeLabel = typeFilter === 'Q_SALE' ? 'Q-RECEIPT (Q-Sale வரவு)' : 'REGULAR RECEIPT (GST வரவு)';
     return (
       `🌾 *${shop.name || 'KVK THANIYA MANDI'}* 🌾\n` +
@@ -145,7 +150,7 @@ export default function ReceiptScreen({
       `━━━━━━━━━━━━━━━━━━\n` +
       `Receipt No: *No. ${receipt.receiptNo}*\n` +
       `Date: ${formatDate(receipt.date)}\n` +
-      `Customer: *${customer?.name || receipt.customerName}*\n` +
+      `Customer: *${custObj?.name || receipt.customerName}*\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
       `*Amount Received: Rs. ${Number(receipt.amount).toFixed(2)}*\n` +
       `Payment Mode: *${receipt.paymentMode || 'Cash'}* ${receipt.notes ? `(${receipt.notes})` : ''}\n` +
@@ -190,13 +195,18 @@ export default function ReceiptScreen({
     try {
       if (isCust) {
         const customer = customers.find((c) => c.id === voucher.customerId) || {
+          id: voucher.customerId,
           name: voucher.customerName,
           phone: voucher.customerPhone,
         };
         const whatsappMsg = getCustomerReceiptText(voucher, customer, overrideReceipts);
         openDirectWhatsApp(customer.phone, whatsappMsg);
       } else {
-        const remainingDue = Math.max(0, supplierBalance.netDue - Number(voucher.amount));
+        const supBal = Storage.getSupplierBalance(voucher.supplierName);
+        const alreadySaved = supplierPayments.some((p) => p.id === voucher.id);
+        const remainingDue = alreadySaved
+          ? supBal.netDue
+          : Math.max(0, supBal.netDue - Number(voucher.amount));
         const whatsappMsg = getSupplierPaymentText(voucher, remainingDue);
         openDirectWhatsApp(phone, whatsappMsg);
       }
@@ -215,11 +225,22 @@ export default function ReceiptScreen({
       return;
     }
     const customer = customers.find((c) => c.id === voucher.customerId) || {
+      id: voucher.customerId,
       name: voucher.customerName,
       phone: voucher.customerPhone,
     };
     try {
-      const prevBal = customerBalance.netDue;
+      const typeFilter = (voucher.isQSale || voucher.billType === 'Q_SALE') ? 'Q_SALE' : 'REGULAR';
+      const receiptsBeforeThis = receipts.filter((r) => r.id !== voucher.id);
+      const balBefore = Storage.getCustomerBalance(
+        customer.id || voucher.customerId,
+        typeFilter,
+        sales,
+        receiptsBeforeThis,
+        salesReturns,
+        customer
+      );
+      const prevBal = balBefore.netDue;
       const doc = generateReceiptPDF(voucher, customer, shop, prevBal);
       const fileName = `${shop.name || 'Receipt'}_No_${voucher.receiptNo}.pdf`.replace(/\s+/g, '_');
       downloadPdfFile(doc, fileName);
@@ -241,13 +262,18 @@ export default function ReceiptScreen({
 
     if (isCust) {
       const customer = customers.find((c) => c.id === voucher.customerId) || {
+        id: voucher.customerId,
         name: voucher.customerName,
         phone: voucher.customerPhone,
       };
       const msg = getCustomerReceiptText(voucher, customer);
       sendDirectSMS(phone, msg);
     } else {
-      const remainingDue = Math.max(0, supplierBalance.netDue - Number(voucher.amount));
+      const supBal = Storage.getSupplierBalance(voucher.supplierName);
+      const alreadySaved = supplierPayments.some((p) => p.id === voucher.id);
+      const remainingDue = alreadySaved
+        ? supBal.netDue
+        : Math.max(0, supBal.netDue - Number(voucher.amount));
       const msg = getSupplierPaymentText(voucher, remainingDue);
       sendDirectSMS(phone, msg);
     }
@@ -286,7 +312,7 @@ export default function ReceiptScreen({
       onSaveReceipt(newReceipt);
       setLastSavedVoucher(newReceipt);
       showToast(`${isQReceipt ? 'Q-Receipt' : 'Regular Receipt'} No. ${newReceipt.receiptNo} saved!`);
-      await handleShareWhatsApp(newReceipt, [newReceipt, ...receipts]);
+      await handleShareWhatsApp(newReceipt, [newReceipt, ...receipts.filter((r) => r.id !== newReceipt.id)]);
       resetForm();
     } else {
       // Supplier Payment
@@ -799,7 +825,7 @@ export default function ReceiptScreen({
                         </div>
                       ) : (
                         filteredCustomers.map((c) => {
-                          const bal = Storage.getCustomerBalance(c.id);
+                          const bal = Storage.getCustomerBalance(c.id, 'ALL', sales, receipts, salesReturns, c);
                           return (
                             <button
                               key={c.id}
@@ -846,7 +872,7 @@ export default function ReceiptScreen({
                     >
                       <option value="">-- Or Pick Customer from List ({customers.length}) --</option>
                       {customers.map((c) => {
-                        const bal = Storage.getCustomerBalance(c.id);
+                        const bal = Storage.getCustomerBalance(c.id, 'ALL', sales, receipts, salesReturns, c);
                         return (
                           <option key={c.id} value={c.id}>
                             {c.name} ({c.phone}) {bal.netDue > 0 ? `[Due: ₹${bal.netDue}]` : ''}
