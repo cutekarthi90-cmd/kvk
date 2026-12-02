@@ -680,6 +680,7 @@ export default function App() {
             items={items}
             shop={shop}
             sales={sales}
+            receipts={receipts}
             salesReturns={salesReturns}
             onSaveSale={handleSaveSale}
             onDeleteSale={handleDeleteSale}

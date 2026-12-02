@@ -1287,8 +1287,8 @@
           "date": "2026-12-02",
           "kmRun": 9.6,
           "source": "TrackoBox Auto",
-          "notes": "STOP - 03 h 15 m • Ottapparai",
-          "updatedAt": "2026-12-02T06:33:04.154Z"
+          "notes": "STOP - 05 h 00 m • Ottapparai",
+          "updatedAt": "2026-12-02T08:18:04.149Z"
         }
       ],
       "dieselLogs": [],
@@ -1297,13 +1297,13 @@
       "notes": "TrackoBox ID: 2848",
       "createdAt": "2026-11-24T10:00:00.000Z",
       "todayKm": 9.6,
-      "trackoboxStatus": "STOP - 03 h 15 m",
+      "trackoboxStatus": "STOP - 05 h 00 m",
       "trackoboxLocation": "Ottapparai",
       "trackoboxSpeed": 0,
-      "trackoboxLastSync": "2026-12-02T06:33:04.154Z",
+      "trackoboxLastSync": "2026-12-02T08:18:04.149Z",
       "lastSyncedDate": "2026-12-02",
       "lastSyncedTodayKm": 9.6,
-      "updatedAt": "2026-12-02T06:33:04.154Z"
+      "updatedAt": "2026-12-02T08:18:04.149Z"
     },
     {
       "id": "veh-TN49A5959N",
@@ -1322,10 +1322,10 @@
         {
           "id": "dkm-2026-12-02",
           "date": "2026-12-02",
-          "kmRun": 0,
+          "kmRun": 0.2,
           "source": "TrackoBox Auto",
-          "notes": "STOP - 4 days • Ottapparai",
-          "updatedAt": "2026-12-02T06:33:04.154Z"
+          "notes": "IDLE - 4 days • Chennimalai",
+          "updatedAt": "2026-12-02T08:18:04.149Z"
         }
       ],
       "dieselLogs": [],
@@ -1333,14 +1333,14 @@
       "serviceHistory": [],
       "notes": "TrackoBox ID: 5403",
       "createdAt": "2026-11-24T10:00:00.000Z",
-      "todayKm": 0,
-      "trackoboxStatus": "STOP - 4 days",
-      "trackoboxLocation": "Ottapparai",
+      "todayKm": 0.2,
+      "trackoboxStatus": "IDLE - 4 days",
+      "trackoboxLocation": "Chennimalai",
       "trackoboxSpeed": 0,
-      "trackoboxLastSync": "2026-12-02T06:33:04.154Z",
+      "trackoboxLastSync": "2026-12-02T08:18:04.149Z",
       "lastSyncedDate": "2026-12-02",
-      "lastSyncedTodayKm": 0,
-      "updatedAt": "2026-12-02T06:33:04.154Z"
+      "lastSyncedTodayKm": 0.2,
+      "updatedAt": "2026-12-02T08:18:04.149Z"
     },
     {
       "id": "veh-TN56C6327",
@@ -1359,10 +1359,10 @@
         {
           "id": "dkm-2026-12-02",
           "date": "2026-12-02",
-          "kmRun": 50.9,
+          "kmRun": 94.8,
           "source": "TrackoBox Auto",
-          "notes": "RUN - 00 h 00 m",
-          "updatedAt": "2026-12-02T06:33:04.154Z"
+          "notes": "RUN - 00 h 00 m • Gobichettipalayam",
+          "updatedAt": "2026-12-02T08:18:04.149Z"
         }
       ],
       "dieselLogs": [],
@@ -1370,14 +1370,14 @@
       "serviceHistory": [],
       "notes": "TrackoBox ID: 3498",
       "createdAt": "2026-11-24T10:00:00.000Z",
-      "todayKm": 50.9,
+      "todayKm": 94.8,
       "trackoboxStatus": "RUN - 00 h 00 m",
-      "trackoboxLocation": "",
-      "trackoboxSpeed": 8,
-      "trackoboxLastSync": "2026-12-02T06:33:04.154Z",
+      "trackoboxLocation": "Gobichettipalayam",
+      "trackoboxSpeed": 44,
+      "trackoboxLastSync": "2026-12-02T08:18:04.149Z",
       "lastSyncedDate": "2026-12-02",
-      "lastSyncedTodayKm": 50.9,
-      "updatedAt": "2026-12-02T06:33:04.154Z"
+      "lastSyncedTodayKm": 94.8,
+      "updatedAt": "2026-12-02T08:18:04.149Z"
     }
   ],
   "godowns": [
@@ -1462,5 +1462,5 @@
     "loan-1794749902922",
     "cust-1794938620431"
   ],
-  "lastUpdated": "2026-12-02T06:33:04.154Z_n28n6"
+  "lastUpdated": "2026-12-02T08:18:04.149Z_5kpw5"
 }

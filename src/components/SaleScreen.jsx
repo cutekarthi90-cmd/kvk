@@ -31,6 +31,7 @@ export default function SaleScreen({
   items = [],
   shop = {},
   sales = [],
+  receipts: externalReceipts,
   salesReturns: externalSalesReturns,
   onSaveSale,
   onDeleteSale,
@@ -245,7 +246,7 @@ export default function SaleScreen({
   };
 
   // Helper to construct WhatsApp / SMS text
-  const getBillMessageText = (sale, customer) => {
+  const getBillMessageText = (sale, customer, overrideSales = null) => {
     const isQ = sale.isQSale || sale.billType === 'Q_SALE';
     const itemsList = (sale.items || [])
       .map((i, idx) => `${idx + 1}. *${i.name}*\n   ${i.qty} Bag x Rs.${Number(i.price).toFixed(2)} = *Rs. ${(Number(i.qty) * Number(i.price)).toFixed(2)}*`)
@@ -255,7 +256,30 @@ export default function SaleScreen({
     const subTotalAmt = Number(sale.subTotal || sale.grandTotal).toFixed(2);
     const discAmt = Number(sale.discount || 0).toFixed(2);
     const paidAmt = Number(sale.paidAmount || 0).toFixed(2);
-    const balDue = Math.max(0, Number(sale.grandTotal) - Number(sale.paidAmount || 0)).toFixed(2);
+    const billDueNum = Math.max(0, Number(sale.grandTotal) - Number(sale.paidAmount || 0));
+    const balDue = billDueNum.toFixed(2);
+
+    const rawSales = overrideSales || sales;
+    const salesWithThis = sale.id && rawSales.some((s) => s.id === sale.id)
+      ? rawSales
+      : [sale, ...rawSales];
+    const salesBeforeThis = salesWithThis.filter((s) => s.id !== sale.id);
+    const recList = externalReceipts || Storage.getReceipts();
+    const retList = externalSalesReturns || Storage.getSalesReturns();
+    const custId = customer?.id || sale.customerId;
+    const custObj = customers.find((c) => c.id === custId) || customer;
+    const typeFilter = isQ ? 'Q_SALE' : 'REGULAR';
+
+    const prevBal = custId
+      ? Storage.getCustomerBalance(custId, typeFilter, salesBeforeThis, recList, retList, custObj).netDue
+      : 0;
+    const totalTypeBal = custId
+      ? Storage.getCustomerBalance(custId, typeFilter, salesWithThis, recList, retList, custObj).netDue
+      : billDueNum;
+    const totalAllBal = custId
+      ? Storage.getCustomerBalance(custId, 'ALL', salesWithThis, recList, retList, custObj).netDue
+      : billDueNum;
+
     const billTitle = isQ ? '*ESTIMATE / QUOTATION BILL*' : '*CASH / CREDIT BILL*';
     const billNoText = isQ
       ? `Q-Bill No: *${String(sale.invoiceNo).startsWith('Q-') ? sale.invoiceNo : `Q-${sale.invoiceNo}`}*`
@@ -269,14 +293,17 @@ export default function SaleScreen({
       `━━━━━━━━━━━━━━━━━━\n` +
       `${billNoText}\n` +
       `Date: ${formatDate(sale.date)}\n` +
-      `Customer: *${customer?.name || sale.customerName}*\n` +
+      `Customer: *${custObj?.name || sale.customerName}*\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
       `${itemsList}\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
       (Number(discAmt) > 0 ? `Subtotal: Rs. ${subTotalAmt}\n*Discount (தள்ளுபடி): -Rs. ${discAmt}*\n` : '') +
       `*Grand Total: Rs. ${totalAmt}*\n` +
       (Number(paidAmt) > 0 ? `Paid: Rs. ${paidAmt}\n` : '') +
-      (Number(balDue) > 0 ? `*Balance Due: Rs. ${balDue}*\n` : '') +
+      (billDueNum > 0 ? `This Bill Due: Rs. ${balDue}\n` : '') +
+      (prevBal > 0 ? `Old Balance: Rs. ${prevBal.toFixed(2)}\n` : '') +
+      `*Total Balance Due: Rs. ${totalTypeBal.toFixed(2)}*\n` +
+      (Math.abs(totalAllBal - totalTypeBal) > 0.01 ? `*Net All Balance Due: Rs. ${totalAllBal.toFixed(2)}*\n` : '') +
       `Status: *${sale.paymentStatus}*\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
       `Thank you for your business!`
@@ -300,8 +327,9 @@ export default function SaleScreen({
   };
 
   // Share to WhatsApp (PDF + Text)
-  const handleShareWhatsApp = (saleToShare) => {
+  const handleShareWhatsApp = (saleToShare, overrideSales = null) => {
     const customer = customers.find((c) => c.id === saleToShare.customerId) || {
+      id: saleToShare.customerId,
       name: saleToShare.customerName,
       phone: saleToShare.customerPhone,
     };
@@ -312,7 +340,7 @@ export default function SaleScreen({
     }
 
     try {
-      const whatsappMsg = getBillMessageText(saleToShare, customer);
+      const whatsappMsg = getBillMessageText(saleToShare, customer, overrideSales);
       openDirectWhatsApp(customer.phone, whatsappMsg);
       showToast('Opening WhatsApp directly to customer...');
     } catch (e) {
@@ -396,7 +424,7 @@ export default function SaleScreen({
     showToast(`${isQSale ? 'Q-Sale' : 'Bill'} No. ${newSale.invoiceNo} Saved!`);
 
     // Automatically trigger WhatsApp share!
-    await handleShareWhatsApp(newSale);
+    await handleShareWhatsApp(newSale, [newSale, ...sales.filter((s) => s.id !== newSale.id)]);
     resetForm();
   };
 
