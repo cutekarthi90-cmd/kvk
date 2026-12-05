@@ -344,20 +344,24 @@ export default function App() {
 
   // Add or update customer
   const handleSaveCustomer = (customerData) => {
+    const stamped = {
+      ...customerData,
+      updatedAt: new Date().toISOString(),
+    };
     setCustomers((prev) => {
-      const existingIdx = prev.findIndex((c) => c.id === customerData.id);
+      const existingIdx = prev.findIndex((c) => c.id === stamped.id);
       let updated;
       if (existingIdx >= 0) {
         updated = [...prev];
-        updated[existingIdx] = customerData;
+        updated[existingIdx] = stamped;
       } else {
-        updated = [customerData, ...prev];
+        updated = [stamped, ...prev];
       }
       Storage.saveCustomers(updated);
       return updated;
     });
     setEditingCustomer(null);
-    SyncService.dispatch('SAVE_CUSTOMER', customerData);
+    SyncService.dispatch('SAVE_CUSTOMER', stamped);
   };
 
   const handleDeleteCustomer = (customerId) => {

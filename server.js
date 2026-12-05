@@ -1399,7 +1399,7 @@ const writeDB = (data) => {
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
-// Safe helper to merge collections by ID so client never wipes server data
+// Safe helper to merge collections by ID using timestamps so older client copies never overwrite newer server data
 const mergeCollectionsById = (serverList = [], clientList = [], deletedIds = []) => {
   const delSet = new Set(deletedIds || []);
   const map = new Map();
@@ -1409,7 +1409,15 @@ const mergeCollectionsById = (serverList = [], clientList = [], deletedIds = [])
   (clientList || []).forEach((item) => {
     if (item && item.id && !delSet.has(item.id)) {
       const existing = map.get(item.id);
-      map.set(item.id, existing ? { ...existing, ...item } : item);
+      if (!existing) {
+        map.set(item.id, item);
+      } else {
+        const serverTs = new Date(existing.updatedAt || existing.createdAt || 0).getTime() || 0;
+        const clientTs = new Date(item.updatedAt || item.createdAt || 0).getTime() || 0;
+        if (clientTs > serverTs) {
+          map.set(item.id, { ...existing, ...item });
+        }
+      }
     }
   });
   return Array.from(map.values());

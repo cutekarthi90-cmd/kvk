@@ -2037,13 +2037,15 @@ export const Storage = {
           const fixedName = item.name ? (CUSTOMER_NAME_TAMIL_MAP[item.name] || item.name) : undefined;
           const cleanServerItem = fixedName ? { ...item, name: fixedName } : item;
           if (existing) {
-            // Protect local opening balance and details from being wiped by default server template
-            const preserveOpBal = Number(existing.openingBalance) > 0 && (!cleanServerItem.openingBalance || Number(cleanServerItem.openingBalance) === 0);
-            map.set(item.id, {
-              ...existing,
-              ...cleanServerItem,
-              ...(preserveOpBal ? { openingBalance: existing.openingBalance, openingBalanceType: existing.openingBalanceType || 'DEBIT' } : {}),
-            });
+            const localTs = new Date(existing.updatedAt || existing.createdAt || 0).getTime() || 0;
+            const serverTs = new Date(cleanServerItem.updatedAt || cleanServerItem.createdAt || 0).getTime() || 0;
+            // Only keep local copy if it has a strictly newer updatedAt timestamp; otherwise server wins
+            map.set(
+              item.id,
+              localTs > serverTs
+                ? { ...cleanServerItem, ...existing }
+                : { ...existing, ...cleanServerItem }
+            );
           } else {
             map.set(item.id, cleanServerItem);
           }

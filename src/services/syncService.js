@@ -161,20 +161,8 @@ export const SyncService = {
         if (statusCallback) statusCallback('connected');
         if (reconnectTimer) clearTimeout(reconnectTimer);
 
-        // Fetch latest state immediately on connect
+        // Fetch latest authoritative state from server first (never blindly overwrite server with stale localStorage!)
         SyncService.pollNow();
-
-        // Share active local backup with server safely
-        try {
-          const backup = Storage.exportBackupData();
-          ws.send(JSON.stringify({
-            type: 'SYNC_ACTION',
-            action: 'CLIENT_SYNC_STATE',
-            payload: backup,
-          }));
-        } catch (e) {
-          console.warn('Error sending initial client sync state:', e);
-        }
       };
 
       ws.onmessage = (event) => {
