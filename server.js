@@ -1566,7 +1566,20 @@ wss.on('connection', (ws) => {
           const cleanList = (Array.isArray(payload) ? payload : []).map((g) => (g || '').trim()).filter(Boolean);
           const delGodownSet = new Set(db.deletedGodowns || []);
           db.godowns = cleanList.filter((g) => !delGodownSet.has(g));
-        } else if (action === 'CLIENT_SYNC_STATE') {
+        } else if (action === 'RESTORE_MASTER_BACKUP') {
+    try {
+      const master = typeof payload === 'string' ? JSON.parse(payload) : payload;
+      if (master && Array.isArray(master.customers) && Array.isArray(master.sales)) {
+        delete master._backupMeta;
+        delete master.exportDate;
+        delete master.version;
+        Object.keys(db).forEach((k) => delete db[k]);
+        Object.assign(db, master);
+      }
+    } catch (e) {
+      console.error('Error restoring master backup:', e);
+    }
+  } else if (action === 'CLIENT_SYNC_STATE') {
           try {
             const clientData = typeof payload === 'string' ? JSON.parse(payload) : payload;
             if (clientData) {
@@ -1731,6 +1744,19 @@ app.post('/api/action', (req, res) => {
   } else if (action === 'DELETE_SUPPLIER_PAYMENT') {
     recordDeletedId(db, payload);
     db.supplierPayments = (db.supplierPayments || []).filter((p) => p.id !== payload);
+  } else if (action === 'RESTORE_MASTER_BACKUP') {
+    try {
+      const master = typeof payload === 'string' ? JSON.parse(payload) : payload;
+      if (master && Array.isArray(master.customers) && Array.isArray(master.sales)) {
+        delete master._backupMeta;
+        delete master.exportDate;
+        delete master.version;
+        Object.keys(db).forEach((k) => delete db[k]);
+        Object.assign(db, master);
+      }
+    } catch (e) {
+      console.error('Error restoring master backup:', e);
+    }
   } else if (action === 'CLIENT_SYNC_STATE') {
     try {
       const clientData = typeof payload === 'string' ? JSON.parse(payload) : payload;

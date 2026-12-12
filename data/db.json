@@ -2723,12 +2723,68 @@
       "currentOdometer": 0,
       "dailyKmLogs": [
         {
+          "id": "dkm-2026-12-12",
+          "date": "2026-12-12",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 1 days • Ottapparai",
+          "updatedAt": "2026-12-12T12:15:56.085Z"
+        },
+        {
+          "id": "dkm-2026-12-11",
+          "date": "2026-12-11",
+          "kmRun": 0.1,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 09 h 21 m • Ottapparai",
+          "updatedAt": "2026-12-11T14:32:17.756Z"
+        },
+        {
+          "id": "dkm-2026-12-10",
+          "date": "2026-12-10",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 8 days • Ottapparai",
+          "updatedAt": "2026-12-10T16:02:19.971Z"
+        },
+        {
+          "id": "dkm-2026-12-09",
+          "date": "2026-12-09",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 7 days • Ottapparai",
+          "updatedAt": "2026-12-09T16:47:37.067Z"
+        },
+        {
+          "id": "dkm-2026-12-08",
+          "date": "2026-12-08",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 6 days • Ottapparai",
+          "updatedAt": "2026-12-08T14:47:03.270Z"
+        },
+        {
+          "id": "dkm-2026-12-07",
+          "date": "2026-12-07",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 5 days • Ottapparai",
+          "updatedAt": "2026-12-07T14:21:24.098Z"
+        },
+        {
+          "id": "dkm-2026-12-06",
+          "date": "2026-12-06",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 4 days • Ottapparai",
+          "updatedAt": "2026-12-06T07:49:03.243Z"
+        },
+        {
           "id": "dkm-2026-12-05",
           "date": "2026-12-05",
           "kmRun": 0,
           "source": "TrackoBox Auto",
           "notes": "STOP - 3 days • Ottapparai",
-          "updatedAt": "2026-12-05T04:46:26.494Z"
+          "updatedAt": "2026-12-05T14:34:38.975Z"
         },
         {
           "id": "dkm-2026-12-04",
@@ -2761,13 +2817,13 @@
       "notes": "TrackoBox ID: 2848",
       "createdAt": "2026-11-24T10:00:00.000Z",
       "todayKm": 0,
-      "trackoboxStatus": "STOP - 3 days",
+      "trackoboxStatus": "STOP - 1 days",
       "trackoboxLocation": "Ottapparai",
       "trackoboxSpeed": 0,
-      "trackoboxLastSync": "2026-12-05T04:46:26.494Z",
-      "lastSyncedDate": "2026-12-05",
+      "trackoboxLastSync": "2026-12-12T12:15:56.085Z",
+      "lastSyncedDate": "2026-12-12",
       "lastSyncedTodayKm": 0,
-      "updatedAt": "2026-12-05T04:46:26.494Z"
+      "updatedAt": "2026-12-12T12:15:56.085Z"
     },
     {
       "id": "veh-TN49A5959N",
@@ -2784,12 +2840,68 @@
       "currentOdometer": 0,
       "dailyKmLogs": [
         {
+          "id": "dkm-2026-12-12",
+          "date": "2026-12-12",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 2 days • Ottapparai",
+          "updatedAt": "2026-12-12T12:15:56.085Z"
+        },
+        {
+          "id": "dkm-2026-12-11",
+          "date": "2026-12-11",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 2 days • Ottapparai",
+          "updatedAt": "2026-12-11T14:32:17.756Z"
+        },
+        {
+          "id": "dkm-2026-12-10",
+          "date": "2026-12-10",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 1 days • Ottapparai",
+          "updatedAt": "2026-12-10T16:02:19.971Z"
+        },
+        {
+          "id": "dkm-2026-12-09",
+          "date": "2026-12-09",
+          "kmRun": 0.2,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 03 h 59 m • Ottapparai",
+          "updatedAt": "2026-12-09T16:47:37.067Z"
+        },
+        {
+          "id": "dkm-2026-12-08",
+          "date": "2026-12-08",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 4 days • Ottapparai",
+          "updatedAt": "2026-12-08T14:47:03.270Z"
+        },
+        {
+          "id": "dkm-2026-12-07",
+          "date": "2026-12-07",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 3 days • Ottapparai",
+          "updatedAt": "2026-12-07T14:21:24.098Z"
+        },
+        {
+          "id": "dkm-2026-12-06",
+          "date": "2026-12-06",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 1 days • Ottapparai",
+          "updatedAt": "2026-12-06T07:49:03.243Z"
+        },
+        {
           "id": "dkm-2026-12-05",
           "date": "2026-12-05",
           "kmRun": 0,
           "source": "TrackoBox Auto",
-          "notes": "STOP - 20 h 05 m • Ottapparai",
-          "updatedAt": "2026-12-05T04:46:26.494Z"
+          "notes": "STOP - 1 days • Ottapparai",
+          "updatedAt": "2026-12-05T14:34:38.975Z"
         },
         {
           "id": "dkm-2026-12-04",
@@ -2822,13 +2934,13 @@
       "notes": "TrackoBox ID: 5403",
       "createdAt": "2026-11-24T10:00:00.000Z",
       "todayKm": 0,
-      "trackoboxStatus": "STOP - 20 h 05 m",
+      "trackoboxStatus": "STOP - 2 days",
       "trackoboxLocation": "Ottapparai",
       "trackoboxSpeed": 0,
-      "trackoboxLastSync": "2026-12-05T04:46:26.494Z",
-      "lastSyncedDate": "2026-12-05",
+      "trackoboxLastSync": "2026-12-12T12:15:56.085Z",
+      "lastSyncedDate": "2026-12-12",
       "lastSyncedTodayKm": 0,
-      "updatedAt": "2026-12-05T04:46:26.494Z"
+      "updatedAt": "2026-12-12T12:15:56.085Z"
     },
     {
       "id": "veh-TN56C6327",
@@ -2845,12 +2957,68 @@
       "currentOdometer": 0,
       "dailyKmLogs": [
         {
+          "id": "dkm-2026-12-12",
+          "date": "2026-12-12",
+          "kmRun": 202.8,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 00 h 25 m • Perundurai",
+          "updatedAt": "2026-12-12T12:15:56.085Z"
+        },
+        {
+          "id": "dkm-2026-12-11",
+          "date": "2026-12-11",
+          "kmRun": 170.7,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 00 h 05 m • Erode",
+          "updatedAt": "2026-12-11T14:32:17.756Z"
+        },
+        {
+          "id": "dkm-2026-12-10",
+          "date": "2026-12-10",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "RUN - 03 h 27 m • Perundurai",
+          "updatedAt": "2026-12-10T16:02:19.971Z"
+        },
+        {
+          "id": "dkm-2026-12-09",
+          "date": "2026-12-09",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "STOP - 03 h 45 m • Perundurai",
+          "updatedAt": "2026-12-09T16:47:37.067Z"
+        },
+        {
+          "id": "dkm-2026-12-08",
+          "date": "2026-12-08",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "RUN - 02 h 12 m • Perundurai",
+          "updatedAt": "2026-12-08T14:47:03.270Z"
+        },
+        {
+          "id": "dkm-2026-12-07",
+          "date": "2026-12-07",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "RUN - 01 h 47 m • Perundurai",
+          "updatedAt": "2026-12-07T14:21:24.098Z"
+        },
+        {
+          "id": "dkm-2026-12-06",
+          "date": "2026-12-06",
+          "kmRun": 0,
+          "source": "TrackoBox Auto",
+          "notes": "RUN - 01 h 15 m • Perundurai",
+          "updatedAt": "2026-12-06T07:49:03.243Z"
+        },
+        {
           "id": "dkm-2026-12-05",
           "date": "2026-12-05",
           "kmRun": 0,
           "source": "TrackoBox Auto",
-          "notes": "RUN - 04 h 14 m • Perundurai",
-          "updatedAt": "2026-12-05T04:46:26.494Z"
+          "notes": "RUN - 01 h 58 m • Perundurai",
+          "updatedAt": "2026-12-05T14:34:38.975Z"
         },
         {
           "id": "dkm-2026-12-04",
@@ -2882,14 +3050,14 @@
       "serviceHistory": [],
       "notes": "TrackoBox ID: 3498",
       "createdAt": "2026-11-24T10:00:00.000Z",
-      "todayKm": 0,
-      "trackoboxStatus": "RUN - 04 h 14 m",
+      "todayKm": 202.8,
+      "trackoboxStatus": "STOP - 00 h 25 m",
       "trackoboxLocation": "Perundurai",
       "trackoboxSpeed": 0,
-      "trackoboxLastSync": "2026-12-05T04:46:26.494Z",
-      "lastSyncedDate": "2026-12-05",
-      "lastSyncedTodayKm": 0,
-      "updatedAt": "2026-12-05T04:46:26.494Z"
+      "trackoboxLastSync": "2026-12-12T12:15:56.085Z",
+      "lastSyncedDate": "2026-12-12",
+      "lastSyncedTodayKm": 202.8,
+      "updatedAt": "2026-12-12T12:15:56.085Z"
     }
   ],
   "godowns": [
@@ -2995,5 +3163,5 @@
     "rec-1796379449174",
     "rec-1796379413154"
   ],
-  "lastUpdated": "2026-12-05T05:08:50.000Z_user_restored"
+  "lastUpdated": "2026-12-12T12:15:56.085Z_1jci4"
 }

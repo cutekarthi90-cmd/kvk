@@ -20,7 +20,8 @@ import {
   RotateCcw,
   ShieldCheck,
   Percent,
-  Download
+  Download,
+  Edit2
 } from 'lucide-react';
 import { generateSaleInvoicePDF, formatCurrency, formatDate } from '../services/pdfService';
 import { openDirectWhatsApp, sendDirectSMS, downloadPdfFile, formatWhatsAppPhone } from '../services/shareService';
@@ -55,6 +56,7 @@ export default function SaleScreen({
   const [sharing, setSharing] = useState(false);
   const [toast, setToast] = useState('');
   const [customInvoiceNo, setCustomInvoiceNo] = useState('');
+  const [editingSaleId, setEditingSaleId] = useState(null);
   const [lastSavedBill, setLastSavedBill] = useState(null); // for post-save popup
   const [selectedPastBill, setSelectedPastBill] = useState(null); // for viewing past bill details
 
@@ -238,11 +240,34 @@ export default function SaleScreen({
     setCart([]);
     setSelectedCustomerId('');
     setCustomInvoiceNo('');
+    setEditingSaleId(null);
     setDiscount(0);
     setPaymentStatus('CREDIT');
     setPaidAmount(0);
     setDate(new Date().toISOString().split('T')[0]);
     setIsQSale(true);
+  };
+
+  const handleStartEditSale = (sale) => {
+    const isQ = Boolean(sale.isQSale || sale.billType === 'Q_SALE');
+    setEditingSaleId(sale.id);
+    setSelectedCustomerId(sale.customerId || '');
+    setDate(sale.date || new Date().toISOString().split('T')[0]);
+    setIsQSale(isQ);
+    setCustomInvoiceNo(String(sale.invoiceNo || ''));
+    setCart(
+      (sale.items || []).map((i) => ({
+        ...i,
+        qty: Number(i.qty) || 1,
+        price: Number(i.price) || 0,
+      }))
+    );
+    setDiscount(Number(sale.discount) || 0);
+    setPaymentStatus(sale.paymentStatus || 'CREDIT');
+    setPaidAmount(Number(sale.paidAmount) || 0);
+    setPaymentMode(sale.paymentMode || 'Cash');
+    setActiveView('create');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Helper to construct WhatsApp / SMS text
@@ -394,13 +419,17 @@ export default function SaleScreen({
               : `KVK ${customInvoiceNo.trim()}`)
           : `KVK ${autoInvoiceNo}`);
 
+    const existingSale = editingSaleId ? sales.find((s) => s.id === editingSaleId) : null;
+    const nowIso = new Date().toISOString();
+
     const newSale = {
-      id: `sale-${Date.now()}`,
+      id: editingSaleId || `sale-${Date.now()}`,
       invoiceNo: finalInvoiceNo,
       isQSale,
       billType: isQSale ? 'Q_SALE' : 'REGULAR',
       date,
-      createdAt: new Date().toISOString(),
+      createdAt: existingSale?.createdAt || nowIso,
+      updatedAt: nowIso,
       customerId: selectedCustomerId,
       customerName: selectedCustomer?.name,
       customerPhone: selectedCustomer?.phone,
@@ -421,7 +450,11 @@ export default function SaleScreen({
 
     onSaveSale(newSale);
     setLastSavedBill(newSale);
-    showToast(`${isQSale ? 'Q-Sale' : 'Bill'} No. ${newSale.invoiceNo} Saved!`);
+    showToast(
+      editingSaleId
+        ? `${isQSale ? 'Q-Sale' : 'Bill'} No. ${newSale.invoiceNo} Updated!`
+        : `${isQSale ? 'Q-Sale' : 'Bill'} No. ${newSale.invoiceNo} Saved!`
+    );
 
     // Automatically trigger WhatsApp share!
     await handleShareWhatsApp(newSale, [newSale, ...sales.filter((s) => s.id !== newSale.id)]);
@@ -846,6 +879,13 @@ export default function SaleScreen({
 
                   <div className="flex gap-1.5">
                     <button
+                      onClick={() => handleStartEditSale(sale)}
+                      className="px-2.5 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-bold hover:bg-amber-100 flex items-center gap-1"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                      Edit
+                    </button>
+                    <button
                       onClick={() => setSelectedPastBill(sale)}
                       className="px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200 flex items-center gap-1"
                     >
@@ -1003,6 +1043,21 @@ export default function SaleScreen({
       {/* VIEW 2: CREATE BILL FORM */}
       {activeView === 'create' && (
         <div className="p-3 space-y-3">
+          {editingSaleId && (
+            <div className="bg-amber-100 border-2 border-amber-400 text-amber-950 rounded-xl p-2.5 flex items-center justify-between text-xs font-black">
+              <span>✏️ பில் திருத்தம் (Editing Bill: {customInvoiceNo})</span>
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm();
+                  showToast('Edit cancelled');
+                }}
+                className="px-2.5 py-1 bg-white text-amber-900 rounded-lg border border-amber-300 text-[11px]"
+              >
+                Cancel Edit
+              </button>
+            </div>
+          )}
           {/* Bill Type Toggle: Regular GST Bill vs Q Sales */}
           <div className="bg-white p-1 rounded-xl border border-slate-200 shadow-xs flex gap-1">
             <button

@@ -2021,16 +2021,46 @@ export const Storage = {
     const deleted = Storage.getDeletedIds();
     const deletedGodowns = Storage.getDeletedGodowns();
 
+    const serverHasData =
+      (Array.isArray(serverData.customers) && serverData.customers.length > 0) ||
+      (Array.isArray(serverData.sales) && serverData.sales.length > 0);
+
     const mergeById = (localList, serverList) => {
       const map = new Map();
-      // Put all local items first (sanitize any known English names to Tamil)
+      const nowMs = Date.now();
+
+      if (serverHasData) {
+        // Server is the Single Source of Truth across all 3 phones!
+        (serverList || []).forEach((item) => {
+          if (item && item.id && !deleted.includes(item.id)) {
+            const fixedName = item.name ? (CUSTOMER_NAME_TAMIL_MAP[item.name] || item.name) : undefined;
+            map.set(item.id, fixedName ? { ...item, name: fixedName } : item);
+          }
+        });
+        // Only preserve a local item if it was created/edited in the last 15 seconds (in-flight save)
+        (localList || []).forEach((item) => {
+          if (item && item.id && !deleted.includes(item.id)) {
+            const localTs = new Date(item.updatedAt || item.createdAt || 0).getTime() || 0;
+            const isRecent = nowMs - localTs < 15000;
+            if (!isRecent) return;
+            const existing = map.get(item.id);
+            const serverTs = existing ? (new Date(existing.updatedAt || existing.createdAt || 0).getTime() || 0) : 0;
+            if (!existing || localTs > serverTs) {
+              const fixedName = item.name ? (CUSTOMER_NAME_TAMIL_MAP[item.name] || item.name) : undefined;
+              map.set(item.id, fixedName ? { ...item, name: fixedName } : item);
+            }
+          }
+        });
+        return Array.from(map.values());
+      }
+
+      // Fallback only if server woke up completely empty
       (localList || []).forEach((item) => {
         if (item && item.id && !deleted.includes(item.id)) {
           const fixedName = item.name ? (CUSTOMER_NAME_TAMIL_MAP[item.name] || item.name) : undefined;
           map.set(item.id, fixedName ? { ...item, name: fixedName } : item);
         }
       });
-      // Server updates take precedence for matching items, preserving any local-only offline items
       (serverList || []).forEach((item) => {
         if (item && item.id && !deleted.includes(item.id)) {
           const existing = map.get(item.id);
@@ -2039,7 +2069,6 @@ export const Storage = {
           if (existing) {
             const localTs = new Date(existing.updatedAt || existing.createdAt || 0).getTime() || 0;
             const serverTs = new Date(cleanServerItem.updatedAt || cleanServerItem.createdAt || 0).getTime() || 0;
-            // Only keep local copy if it has a strictly newer updatedAt timestamp; otherwise server wins
             map.set(
               item.id,
               localTs > serverTs

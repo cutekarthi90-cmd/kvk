@@ -15,7 +15,8 @@ import {
   Warehouse,
   Eye,
   Share2,
-  X
+  X,
+  Edit2
 } from 'lucide-react';
 import { Storage } from '../services/storage';
 import { formatCurrency, formatDate } from '../services/pdfService';
@@ -42,6 +43,7 @@ export default function PurchaseScreen({
   const [supplierOpeningBalance, setSupplierOpeningBalance] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [customBillNo, setCustomBillNo] = useState('');
+  const [editingPurchaseId, setEditingPurchaseId] = useState(null);
   const [localGodowns, setLocalGodowns] = useState([]);
   const godownsList = useMemo(() => {
     const deleted = Storage.getDeletedGodowns();
@@ -145,6 +147,7 @@ export default function PurchaseScreen({
     setSupplierGstin('');
     setSupplierOpeningBalance('');
     setCustomBillNo('');
+    setEditingPurchaseId(null);
     setFreightCharges('');
     setFreightStatus('PAID');
     setDiscount('');
@@ -154,6 +157,31 @@ export default function PurchaseScreen({
     setIsAddingNewSupplier(false);
     setNewGodownInput('');
     setIsAddingGodown(false);
+  };
+
+  const handleStartEditPurchase = (p) => {
+    setEditingPurchaseId(p.id);
+    setIsQPurchase(Boolean(p.isQPurchase || p.billType === 'Q_PURCHASE'));
+    setDate(p.date || new Date().toISOString().split('T')[0]);
+    setCustomBillNo(String(p.billNo || ''));
+    setSupplierName(p.supplierName || '');
+    setSupplierPhone(p.supplierPhone || '');
+    setSupplierGstin(p.supplierGstin || '');
+    if (p.godown) setSelectedGodown(p.godown);
+    setCart(
+      (p.items || []).map((i) => ({
+        ...i,
+        qty: Number(i.qty) || 1,
+        price: Number(i.price) || 0,
+      }))
+    );
+    setFreightCharges(Number(p.freightCharges) > 0 ? String(p.freightCharges) : '');
+    setFreightStatus(p.freightStatus === 'NOT_PAID' ? 'NOT_PAID' : 'PAID');
+    setDiscount(Number(p.discount) > 0 ? String(p.discount) : '');
+    setPaymentStatus(p.paymentStatus || 'PAID');
+    setNotes(p.notes || '');
+    setActiveTab('entry');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleAddGodown = (nameToAdd) => {
@@ -277,8 +305,11 @@ export default function PurchaseScreen({
       }
     }
 
+    const existingPur = editingPurchaseId ? purchases.find((p) => p.id === editingPurchaseId) : null;
+    const nowIso = new Date().toISOString();
+
     const newPurchase = {
-      id: `pur-${Date.now()}`,
+      id: editingPurchaseId || `pur-${Date.now()}`,
       billNo,
       date,
       supplierName: cleanSupName,
@@ -301,12 +332,15 @@ export default function PurchaseScreen({
       grandTotal,
       paymentStatus,
       notes: notes.trim(),
-      createdAt: new Date().toISOString(),
+      createdAt: existingPur?.createdAt || nowIso,
+      updatedAt: nowIso,
     };
 
     onSavePurchase(newPurchase);
     showToast(
-      isQPurchase
+      editingPurchaseId
+        ? `Purchase Bill #${billNo} updated!`
+        : isQPurchase
         ? `Q Purchase Bill #${billNo} saved! Stock updated (Excluded from Auditor GST).`
         : `Regular Purchase Bill #${billNo} saved! Stock & GST updated.`
     );
@@ -1185,6 +1219,14 @@ export default function PurchaseScreen({
                       </button>
 
                       <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleStartEditPurchase(p)}
+                          className="px-2.5 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-bold hover:bg-amber-100 flex items-center gap-1"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => setSelectedPurchaseBill(p)}

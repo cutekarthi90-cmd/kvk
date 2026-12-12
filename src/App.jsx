@@ -236,33 +236,10 @@ export default function App() {
       },
     });
 
-    // 2. Also listen to Firebase Cloud Sync if configured
-    const unsubFirebase = subscribeToFirebase({
-      onShopChange: (newShop) => {
-        setShop(newShop);
-        Storage.saveShopSettings(newShop);
-      },
-      onItemsChange: (newItems) => {
-        setItems(newItems);
-        Storage.saveItems(newItems);
-      },
-      onCustomersChange: (newCustomers) => {
-        setCustomers(newCustomers);
-        Storage.saveCustomers(newCustomers);
-      },
-      onSalesChange: (newSales) => {
-        setSales(newSales);
-        Storage.saveSales(newSales);
-      },
-      onReceiptsChange: (newReceipts) => {
-        setReceipts(newReceipts);
-        Storage.saveReceipts(newReceipts);
-      },
-    });
-
+    // 2. Single Source of Truth: Render Server SyncService handles all 3 phones uniformly
+    // (Disabled dual Firebase listener so stale Firestore data never overwrites Render's live state)
     return () => {
       window.removeEventListener('focus', handleFocus);
-      if (unsubFirebase) unsubFirebase();
     };
   }, []);
 

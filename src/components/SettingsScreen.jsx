@@ -211,7 +211,8 @@ export default function SettingsScreen({
       if (item.isLocal) {
         const dataStr = Storage.getLocalAutoBackupData(item.localKey);
         if (dataStr && Storage.restoreBackupData(dataStr)) {
-          showToast('பேக்கப் வெற்றிகரமாக மீட்டமைக்கப்பட்டது!');
+          SyncService.dispatch('RESTORE_MASTER_BACKUP', dataStr);
+          showToast('பேக்கப் வெற்றிகரமாக மீட்டமைக்கப்பட்டு அனைத்து போன்களுக்கும் அனுப்பப்பட்டது!');
           onReloadAll();
         }
       } else {
@@ -264,7 +265,8 @@ export default function SettingsScreen({
       const content = event.target?.result;
       const success = Storage.restoreBackupData(content);
       if (success) {
-        showToast('Backup restored successfully!');
+        SyncService.dispatch('RESTORE_MASTER_BACKUP', content);
+        showToast('Backup restored & synced to all phones!');
         onReloadAll();
       } else {
         alert('Invalid backup JSON file.');
@@ -568,6 +570,21 @@ export default function SettingsScreen({
             Ella 4-5 phones-layum indha URL set aagi irukkum. Oru phone-la bill pota automatic-ah matha phones-ku update pogum!
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (confirm('இந்த போனில் தற்போது உள்ள கணக்குகளை மற்ற எல்லா போன்களுக்கும் Master Data-வாக அனுப்ப வேண்டுமா?')) {
+              const masterJson = Storage.exportBackupData();
+              SyncService.dispatch('RESTORE_MASTER_BACKUP', masterJson);
+              showToast('இந்த போன் டேட்டா அனைத்து போன்களுக்கும் அனுப்பப்பட்டது!');
+            }
+          }}
+          className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-xs font-black flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
+        >
+          <Upload className="w-4 h-4" />
+          <span>இந்த போன் டேட்டாவை மற்ற போன்களுக்கும் ஏற்று (Push Master to All Phones)</span>
+        </button>
 
         {/* Cloud Firebase Option Collapsible / Toggle */}
         <details className="text-xs text-blue-200">
