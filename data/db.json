@@ -261,81 +261,26 @@
   ],
   "customers": [
     {
-      "id": "cust-1796196070471",
-      "name": "Karthik",
-      "phone": "9715422499",
-      "gstin": "",
-      "address": "",
-      "notes": "",
-      "openingBalance": 50000,
-      "openingBalanceType": "DEBIT",
-      "createdAt": "2026-12-02T07:21:10.471Z"
-    },
-    {
-      "id": "cust-1796194105850",
-      "name": "காங்கேயம் S.P.S பாலு",
-      "phone": "9443223224",
+      "id": "cust-1796194334452",
+      "name": "கொளத்தூர் காரைக்காலம் சீனிவாசன்",
+      "phone": "9952374825",
       "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 0,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-12-02T06:48:25.850Z"
+      "createdAt": "2026-12-02T06:52:14.452Z"
     },
     {
-      "id": "cust-1796186706625",
-      "name": "கொளத்தூர் அலமேலு",
-      "phone": "9597738385",
+      "id": "cust-1796194249502",
+      "name": "சங்ககிரி சிமெண்ட் பேக்டரி",
+      "phone": "9842854578",
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 8250,
+      "openingBalance": 0,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-12-02T04:45:06.625Z"
-    },
-    {
-      "id": "cust-1795952419710",
-      "name": "காங்கேயம் சுப்பிரமணி",
-      "phone": "9442282269",
-      "gstin": "",
-      "address": "",
-      "notes": "",
-      "openingBalance": 360000,
-      "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-29T11:40:19.710Z"
-    },
-    {
-      "id": "cust-1795952256726",
-      "name": "பெருந்துறை குலவிளக்கு அம்மன்",
-      "phone": "9842723465",
-      "gstin": "",
-      "address": "",
-      "notes": "",
-      "openingBalance": 31500,
-      "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-29T11:37:36.726Z"
-    },
-    {
-      "id": "cust-1795951973524",
-      "name": "உசிலம்பட்டி பொன் டிரேடர்ஸ்",
-      "phone": "9842879172",
-      "gstin": "",
-      "address": "",
-      "notes": "",
-      "openingBalance": 896250,
-      "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-29T11:32:53.524Z"
-    },
-    {
-      "id": "cust-1795951828612",
-      "name": "சேந்தமரம் ஜோதிப்பாண்டி",
-      "phone": "9442645149",
-      "gstin": "",
-      "address": "",
-      "notes": "",
-      "openingBalance": 24960,
-      "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-29T11:30:28.612Z"
+      "createdAt": "2026-12-02T06:50:49.502Z"
     },
     {
       "id": "cust-1793722744596",
@@ -344,9 +289,10 @@
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 81600,
+      "openingBalance": 46600,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:19:04.596Z"
+      "createdAt": "2026-11-03T16:19:04.596Z",
+      "updatedAt": "2026-12-05T15:34:02.032Z"
     },
     {
       "id": "cust-1793723781200",
@@ -363,12 +309,12 @@
       "id": "cust-1793723745402",
       "name": "மைலம்பாடி ராஜா",
       "phone": "9790501510",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 239000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:35:45.402Z"
+      "createdAt": "2026-11-03T16:35:45.402Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793723715910",
@@ -384,12 +330,12 @@
       "id": "cust-1793723663418",
       "name": "மைலம்பாடி மணி",
       "phone": "9952259917",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 309000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:34:23.418Z"
+      "createdAt": "2026-11-03T16:34:23.418Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793723626070",
@@ -408,9 +354,10 @@
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 28000,
+      "openingBalance": 28400,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:32:59.741Z"
+      "createdAt": "2026-11-03T16:32:59.741Z",
+      "updatedAt": "2026-12-05T15:45:47.590Z"
     },
     {
       "id": "cust-1793723533531",
@@ -419,9 +366,10 @@
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 1154180,
+      "openingBalance": 984180,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:32:13.531Z"
+      "createdAt": "2026-11-03T16:32:13.531Z",
+      "updatedAt": "2026-12-05T15:12:43.014Z"
     },
     {
       "id": "cust-1793723496104",
@@ -437,12 +385,12 @@
       "id": "cust-1793723457908",
       "name": "குருசாமி",
       "phone": "9842946954",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 126000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:30:57.908Z"
+      "createdAt": "2026-11-03T16:30:57.908Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793723426619",
@@ -467,14 +415,15 @@
     },
     {
       "id": "cust-1793723356434",
-      "name": "சக்தி ஊஞ்சம்பாளையம்",
+      "name": "சக்தி ஊஞ்சபாளையம்",
       "phone": "9842936688",
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 665790,
+      "openingBalance": 845290,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:29:16.434Z"
+      "createdAt": "2026-11-03T16:29:16.434Z",
+      "updatedAt": "2026-12-05T15:16:08.373Z"
     },
     {
       "id": "cust-1793723299011",
@@ -483,9 +432,10 @@
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 41150,
+      "openingBalance": 11150,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:28:19.011Z"
+      "createdAt": "2026-11-03T16:28:19.011Z",
+      "updatedAt": "2026-12-05T15:42:32.216Z"
     },
     {
       "id": "cust-1793723275007",
@@ -513,12 +463,12 @@
       "id": "cust-1793723209173",
       "name": "குன்னத்தூர் சரவணன்",
       "phone": "8760293003",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 407246,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:26:49.173Z"
+      "createdAt": "2026-11-03T16:26:49.173Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793723185408",
@@ -538,9 +488,10 @@
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 118000,
+      "openingBalance": 114000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:25:36.597Z"
+      "createdAt": "2026-11-03T16:25:36.597Z",
+      "updatedAt": "2026-12-05T15:31:54.346Z"
     },
     {
       "id": "cust-1793723039726",
@@ -555,14 +506,15 @@
     },
     {
       "id": "cust-1793726566693",
-      "name": "வேம்பாண்டாம்பாளையம் சிவலிங்கம்",
+      "name": "வேமாண்டாம்பாளையம் சிவலிங்கம்",
       "phone": "8012672345",
       "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 128000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:22:46.693Z"
+      "createdAt": "2026-11-03T17:22:46.693Z",
+      "updatedAt": "2026-12-05T15:27:51.682Z"
     },
     {
       "id": "cust-1793726533732",
@@ -598,67 +550,67 @@
       "id": "cust-1793726311526",
       "name": "கொளத்தூர் கருங்களூர் சுப்பிரமணி",
       "phone": "9786775476",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 51500,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:18:31.526Z"
+      "createdAt": "2026-11-03T17:18:31.526Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793726278576",
       "name": "கருமலைக்கூடல்",
       "phone": "7200143734",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 4250,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:17:58.576Z"
+      "createdAt": "2026-11-03T17:17:58.576Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793726241269",
       "name": "சனிசந்தை அரிசிக்கடை பூபதி",
       "phone": "9095951091",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 115200,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:17:21.269Z"
+      "createdAt": "2026-11-03T17:17:21.269Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793726202895",
       "name": "மொடச்சூர் தம்பிக்கடை",
       "phone": "9942756317",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 124900,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:16:42.895Z"
+      "createdAt": "2026-11-03T17:16:42.895Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793726168453",
       "name": "வெப்படை சரஸ்வதி ஸ்டோர்ஸ்",
       "phone": "9080286341",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 0,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:16:08.453Z"
+      "createdAt": "2026-11-03T17:16:08.453Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793726136639",
       "name": "காவேரி கிராஸ்",
       "phone": "8883626565",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 364000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:15:36.639Z"
+      "createdAt": "2026-11-03T17:15:36.639Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793726072794",
@@ -674,23 +626,23 @@
       "id": "cust-1793726030940",
       "name": "விஜயமங்கலம் T.C.R",
       "phone": "9443680459",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 93500,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:13:50.940Z"
+      "createdAt": "2026-11-03T17:13:50.940Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793725881799",
       "name": "பொங்கலூர் சாந்தி ஸ்டோர்ஸ்",
       "phone": "9842697600",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 133734,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:11:21.799Z"
+      "createdAt": "2026-11-03T17:11:21.799Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793725849728",
@@ -709,9 +661,10 @@
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 97330,
+      "openingBalance": 80730,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:09:40.161Z"
+      "createdAt": "2026-11-03T17:09:40.161Z",
+      "updatedAt": "2026-12-05T15:35:00.674Z"
     },
     {
       "id": "cust-1793725752455",
@@ -727,12 +680,12 @@
       "id": "cust-1793725643956",
       "name": "பெருமாநல்லூர் மணிக்காரர்",
       "phone": "9789665518",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 97000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:07:23.956Z"
+      "createdAt": "2026-11-03T17:07:23.956Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793725508665",
@@ -748,12 +701,12 @@
       "id": "cust-1793725455480",
       "name": "A தொப்பபாளையம் கோபி",
       "phone": "9750127912",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 70000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:04:15.480Z"
+      "createdAt": "2026-11-03T17:04:15.480Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793725316406",
@@ -762,20 +715,21 @@
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 46000,
+      "openingBalance": 0,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:01:56.406Z"
+      "createdAt": "2026-11-03T17:01:56.406Z",
+      "updatedAt": "2026-12-05T15:39:08.135Z"
     },
     {
       "id": "cust-1793725271119",
       "name": "கொளத்தூர் சண்முகம்",
       "phone": "9994426822",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 103800,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T17:01:11.119Z"
+      "createdAt": "2026-11-03T17:01:11.119Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793725206359",
@@ -791,23 +745,23 @@
       "id": "cust-1793725018165",
       "name": "பருவாச்சி பெருமாள்",
       "phone": "7094853859",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 12000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:56:58.165Z"
+      "createdAt": "2026-11-03T16:56:58.165Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724962321",
       "name": "பெரும்தொழுவு சோளக்கடை",
       "phone": "9095474637",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 298400,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:56:02.321Z"
+      "createdAt": "2026-11-03T16:56:02.321Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724859383",
@@ -816,42 +770,43 @@
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 192400,
+      "openingBalance": 234400,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:54:19.383Z"
+      "createdAt": "2026-11-03T16:54:19.383Z",
+      "updatedAt": "2026-12-05T15:22:53.882Z"
     },
     {
       "id": "cust-1793724814376",
       "name": "சின்னக்கா மேட்டூர்",
       "phone": "9791036095",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 50250,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:53:34.376Z"
+      "createdAt": "2026-11-03T16:53:34.376Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724762987",
       "name": "கொளத்தூர் பூரணம்",
       "phone": "9500241295",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 170000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:52:42.987Z"
+      "createdAt": "2026-11-03T16:52:42.987Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724726258",
       "name": "கொளத்தூர் ராமசாமி (நாகேஷ்)",
       "phone": "9360458057",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 341300,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:52:06.258Z"
+      "createdAt": "2026-11-03T16:52:06.258Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724691034",
@@ -867,34 +822,34 @@
       "id": "cust-1793724657869",
       "name": "P.P செல்வம்",
       "phone": "9790660683",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 33600,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:50:57.869Z"
+      "createdAt": "2026-11-03T16:50:57.869Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724610557",
       "name": "கொளத்தூர் சரவணன்",
       "phone": "9486936705",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 56600,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:50:10.557Z"
+      "createdAt": "2026-11-03T16:50:10.557Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724569114",
       "name": "கொளத்தூர் பாப்பாதி",
       "phone": "9789416232",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 90900,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:49:29.114Z"
+      "createdAt": "2026-11-03T16:49:29.114Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724523601",
@@ -910,12 +865,12 @@
       "id": "cust-1793724400368",
       "name": "கொளத்தூர் கண்ணன்",
       "phone": "9790525181",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 66050,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:46:40.368Z"
+      "createdAt": "2026-11-03T16:46:40.368Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724366999",
@@ -931,12 +886,12 @@
       "id": "cust-1793724295158",
       "name": "பூனாட்சி காந்தி",
       "phone": "9629499040",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 8950,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:44:55.158Z"
+      "createdAt": "2026-11-03T16:44:55.158Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724233914",
@@ -952,23 +907,24 @@
       "id": "cust-1793724183527",
       "name": "அந்தியூர் ஜோதி",
       "phone": "9524835721",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 3000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:43:03.527Z"
+      "createdAt": "2026-11-03T16:43:03.527Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793724139840",
-      "name": "கின்னிபாளையம் துறை",
+      "name": "கின்னிபாளையம் துரை",
       "phone": "9865915924",
       "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 380970,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-03T16:42:19.840Z"
+      "createdAt": "2026-11-03T16:42:19.840Z",
+      "updatedAt": "2026-12-10T13:17:38.789Z"
     },
     {
       "id": "cust-1793724075549",
@@ -1045,12 +1001,12 @@
       "id": "cust-1793808742936",
       "name": "வெற்றிகுமார் கொளப்பலூர்",
       "phone": "9443852888",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 43500,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-04T16:12:22.936Z"
+      "createdAt": "2026-11-04T16:12:22.936Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793808715289",
@@ -1116,12 +1072,12 @@
       "id": "cust-1793808323584",
       "name": "பூதப்பாடி உரக்கடை",
       "phone": "9750143004",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 221550,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-04T16:05:23.584Z"
+      "createdAt": "2026-11-04T16:05:23.584Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793808271643",
@@ -1157,23 +1113,23 @@
       "id": "cust-1793808146488",
       "name": "பல்லகவுண்டன்பாளையம் ரமேஷ்",
       "phone": "9952821935",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 31500,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-04T16:02:26.488Z"
+      "createdAt": "2026-11-04T16:02:26.488Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793808106423",
       "name": "தாராபுரம் கணேஷ்",
       "phone": "9442351927",
-      "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 30000,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-04T16:01:46.423Z"
+      "createdAt": "2026-11-04T16:01:46.423Z",
+      "gstin": ""
     },
     {
       "id": "cust-1793808078004",
@@ -1206,6 +1162,63 @@
       "createdAt": "2026-11-04T15:59:50.573Z"
     },
     {
+      "id": "cust-1795952419710",
+      "name": "காங்கேயம் சுப்பிரமணி",
+      "phone": "9442282269",
+      "gstin": "",
+      "address": "",
+      "notes": "",
+      "openingBalance": 0,
+      "openingBalanceType": "DEBIT",
+      "createdAt": "2026-11-29T11:40:19.710Z",
+      "updatedAt": "2026-12-05T15:17:05.857Z"
+    },
+    {
+      "id": "cust-1795952256726",
+      "name": "பெருந்துறை குலவிளக்கு அம்மன்",
+      "phone": "9842723465",
+      "gstin": "",
+      "address": "",
+      "notes": "",
+      "openingBalance": 31500,
+      "openingBalanceType": "DEBIT",
+      "createdAt": "2026-11-29T11:37:36.726Z"
+    },
+    {
+      "id": "cust-1795951973524",
+      "name": "உசிலம்பட்டி பொன் டிரேடர்ஸ்",
+      "phone": "9842879172",
+      "gstin": "",
+      "address": "",
+      "notes": "",
+      "openingBalance": 896250,
+      "openingBalanceType": "DEBIT",
+      "createdAt": "2026-11-29T11:32:53.524Z"
+    },
+    {
+      "id": "cust-1795951828612",
+      "name": "சேந்தமரம் ஜோதிப்பாண்டி",
+      "phone": "9442645149",
+      "gstin": "",
+      "address": "",
+      "notes": "",
+      "openingBalance": 24960,
+      "openingBalanceType": "DEBIT",
+      "createdAt": "2026-11-29T11:30:28.612Z"
+    },
+    {
+      "id": "cust-1794937356670",
+      "name": "காங்கயம் S.P.S",
+      "phone": "9442262299",
+      "gstin": "",
+      "address": "",
+      "notes": "",
+      "openingBalance": 1645040,
+      "openingBalanceType": "DEBIT",
+      "createdAt": "2026-11-17T17:42:36.670Z",
+      "updatedAt": "2026-12-05T14:14:32.414Z"
+    },
+    {
       "id": "cust-1793876619260",
       "name": "Puliyampatti Kavilipalayam Kuthirai Selvam",
       "phone": "9965199753",
@@ -1216,40 +1229,357 @@
       "createdAt": "2026-11-05T11:03:39.260Z"
     },
     {
-      "id": "cust-1794937356670",
-      "name": "காங்கயம் S.P.S",
-      "phone": "9442262299",
+      "id": "cust-1796186706625",
+      "name": "கொளத்தூர் அலமேலு",
+      "phone": "9597738385",
       "gstin": "",
       "address": "",
       "notes": "",
-      "openingBalance": 1979000,
+      "openingBalance": 8250,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-11-17T17:42:36.670Z"
+      "createdAt": "2026-12-02T04:45:06.625Z"
     },
     {
-      "id": "cust-1796194334452",
-      "name": "கொளத்தூர் காரைக்காலம் சீனிவாசன்",
-      "phone": "9952374825",
+      "id": "cust-1796194105850",
+      "name": "காங்கேயம் S.P.S பாலு",
+      "phone": "9443223224",
       "gstin": "",
       "address": "",
       "notes": "",
       "openingBalance": 0,
       "openingBalanceType": "DEBIT",
-      "createdAt": "2026-12-02T06:52:14.452Z"
-    },
-    {
-      "id": "cust-1796194249502",
-      "name": "சங்ககிரி சிமெண்ட் பேக்டரி",
-      "phone": "9842854578",
-      "gstin": "",
-      "address": "",
-      "notes": "",
-      "openingBalance": 0,
-      "openingBalanceType": "DEBIT",
-      "createdAt": "2026-12-02T06:50:49.502Z"
+      "createdAt": "2026-12-02T06:48:25.850Z"
     }
   ],
   "sales": [
+    {
+      "id": "sale-1797071643439",
+      "invoiceNo": "Q-30",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-12",
+      "createdAt": "2026-12-12T10:34:03.439Z",
+      "customerId": "cust-1793724400368",
+      "customerName": "கொளத்தூர் கண்ணன்",
+      "customerPhone": "9790525181",
+      "items": [
+        {
+          "id": "item-1793679729784",
+          "name": "மாஞ்சோளம்",
+          "price": 4600,
+          "purchasePrice": 0,
+          "initialStock": 2215,
+          "unit": "Bag",
+          "hsn": "10059000",
+          "godownInitialStock": {
+            "கின்னிப்பாளையம்": 622,
+            "வாய்ப்பாடி": 1593
+          },
+          "qty": 15
+        }
+      ],
+      "subTotal": 69000,
+      "discount": 0,
+      "grandTotal": 69000,
+      "paymentStatus": "CREDIT",
+      "paidAmount": 0,
+      "paymentMode": ""
+    },
+    {
+      "id": "sale-1797071506146",
+      "invoiceNo": "Q-29",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-12",
+      "createdAt": "2026-12-12T10:31:46.146Z",
+      "customerId": "cust-1793726311526",
+      "customerName": "கொளத்தூர் கருங்களூர் சுப்பிரமணி",
+      "customerPhone": "9786775476",
+      "items": [
+        {
+          "id": "item-1793679729784",
+          "name": "மாஞ்சோளம்",
+          "price": 4650,
+          "purchasePrice": 0,
+          "initialStock": 2215,
+          "unit": "Bag",
+          "hsn": "10059000",
+          "godownInitialStock": {
+            "கின்னிப்பாளையம்": 622,
+            "வாய்ப்பாடி": 1593
+          },
+          "qty": 15
+        }
+      ],
+      "subTotal": 69750,
+      "discount": 0,
+      "grandTotal": 69750,
+      "paymentStatus": "CREDIT",
+      "paidAmount": 0,
+      "paymentMode": ""
+    },
+    {
+      "id": "sale-1797051955441",
+      "invoiceNo": "Q-28",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-12T05:05:55.442Z",
+      "customerId": "cust-1793724859383",
+      "customerName": "T.N பாளையம் ஆறுகுட்டி",
+      "customerPhone": "9865949879",
+      "items": [
+        {
+          "id": "item-1793679729784",
+          "name": "மாஞ்சோளம்",
+          "price": 4650,
+          "purchasePrice": 0,
+          "initialStock": 2215,
+          "unit": "Bag",
+          "hsn": "10059000",
+          "godownInitialStock": {
+            "கின்னிப்பாளையம்": 622,
+            "வாய்ப்பாடி": 1593
+          },
+          "qty": 39
+        }
+      ],
+      "subTotal": 181350,
+      "discount": 4200,
+      "grandTotal": 177150,
+      "paymentStatus": "PARTIAL",
+      "paidAmount": 125000,
+      "paymentMode": "Cash"
+    },
+    {
+      "id": "sale-1797008189500",
+      "invoiceNo": "Q-27",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T16:56:29.500Z",
+      "customerId": "cust-1793725018165",
+      "customerName": "பருவாச்சி பெருமாள்",
+      "customerPhone": "7094853859",
+      "items": [
+        {
+          "id": "item-1793679891344",
+          "name": "கம்பு",
+          "price": 1900,
+          "purchasePrice": 0,
+          "initialStock": 0,
+          "unit": "Bag",
+          "hsn": "10082990",
+          "godownInitialStock": {},
+          "qty": 6
+        }
+      ],
+      "subTotal": 11400,
+      "discount": 0,
+      "grandTotal": 11400,
+      "paymentStatus": "CREDIT",
+      "paidAmount": 0,
+      "paymentMode": ""
+    },
+    {
+      "id": "sale-1797007709871",
+      "invoiceNo": "Q-26",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T16:48:29.871Z",
+      "customerId": "cust-1793723356434",
+      "customerName": "சக்தி ஊஞ்சபாளையம்",
+      "customerPhone": "9842936688",
+      "items": [
+        {
+          "id": "item-1793679891344",
+          "name": "கம்பு",
+          "price": 1900,
+          "purchasePrice": 0,
+          "initialStock": 0,
+          "unit": "Bag",
+          "hsn": "10082990",
+          "godownInitialStock": {},
+          "qty": 14
+        }
+      ],
+      "subTotal": 26600,
+      "discount": 0,
+      "grandTotal": 26600,
+      "paymentStatus": "CREDIT",
+      "paidAmount": 0,
+      "paymentMode": ""
+    },
+    {
+      "id": "sale-1797007569718",
+      "invoiceNo": "Q-25",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T16:46:09.718Z",
+      "customerId": "cust-1793723426619",
+      "customerName": "திருமுருகன் சென்னிமலை",
+      "customerPhone": "9865981666",
+      "items": [
+        {
+          "id": "item-1793679891344",
+          "name": "கம்பு",
+          "price": 1950,
+          "purchasePrice": 0,
+          "initialStock": 0,
+          "unit": "Bag",
+          "hsn": "10082990",
+          "godownInitialStock": {},
+          "qty": 20
+        }
+      ],
+      "subTotal": 39000,
+      "discount": 0,
+      "grandTotal": 39000,
+      "paymentStatus": "CREDIT",
+      "paidAmount": 0,
+      "paymentMode": ""
+    },
+    {
+      "id": "sale-1796980167106",
+      "invoiceNo": "Q-24",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T09:09:27.106Z",
+      "customerId": "cust-1793723533531",
+      "customerName": "கரடிவாவி ஜெகநாதன்",
+      "customerPhone": "9976198345",
+      "items": [
+        {
+          "id": "item-1793679729784",
+          "name": "மாஞ்சோளம்",
+          "price": 4500,
+          "purchasePrice": 0,
+          "initialStock": 2215,
+          "unit": "Bag",
+          "hsn": "10059000",
+          "godownInitialStock": {
+            "கின்னிப்பாளையம்": 622,
+            "வாய்ப்பாடி": 1593
+          },
+          "qty": 30
+        },
+        {
+          "id": "item-1793679794191",
+          "name": "மானாவாரி சோளம்",
+          "price": 1950,
+          "purchasePrice": 0,
+          "initialStock": 3077,
+          "unit": "Bag",
+          "hsn": "10079000",
+          "godownInitialStock": {
+            "கின்னிப்பாளையம்": 1577,
+            "வலசு": 1500
+          },
+          "qty": 4
+        }
+      ],
+      "subTotal": 142800,
+      "discount": 0,
+      "grandTotal": 142800,
+      "paymentStatus": "CREDIT",
+      "paidAmount": 0,
+      "paymentMode": ""
+    },
+    {
+      "id": "sale-1796834045545",
+      "invoiceNo": "Q-23",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-09",
+      "createdAt": "2026-12-09T16:34:05.545Z",
+      "customerId": "cust-1793808106423",
+      "customerName": "தாராபுரம் கணேஷ்",
+      "customerPhone": "9442351927",
+      "items": [
+        {
+          "id": "item-1793679298266",
+          "name": "லைன் மஞ்சள் சோளம்",
+          "price": 4000,
+          "purchasePrice": 0,
+          "initialStock": 0,
+          "unit": "Bag",
+          "hsn": "10059000",
+          "godownInitialStock": {},
+          "lastStockAdjustment": {
+            "date": "2026-11-25T16:28:18.057Z",
+            "godown": "குடோன் 1 (Godown 1)",
+            "reason": "Physical Stock Count",
+            "oldStock": 50,
+            "newStock": 0
+          },
+          "qty": 10
+        },
+        {
+          "id": "item-1793679670961",
+          "name": "சின்ன வெள்ளை சோளம்",
+          "price": 6000,
+          "purchasePrice": 0,
+          "initialStock": 0,
+          "unit": "Bag",
+          "hsn": "10079000",
+          "godownInitialStock": {},
+          "lastStockAdjustment": {
+            "date": "2026-11-25T16:28:11.214Z",
+            "godown": "குடோன் 1 (Godown 1)",
+            "reason": "Physical Stock Count",
+            "oldStock": 50,
+            "newStock": 0
+          },
+          "qty": 4
+        }
+      ],
+      "subTotal": 64000,
+      "discount": 1120,
+      "grandTotal": 62880,
+      "paymentStatus": "CREDIT",
+      "paidAmount": 0,
+      "paymentMode": ""
+    },
+    {
+      "id": "sale-1796530614029",
+      "invoiceNo": "Q-22",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-06",
+      "createdAt": "2026-12-06T04:16:54.029Z",
+      "customerId": "cust-1793723715910",
+      "customerName": "ஒலகடம் பிரபாகரன்",
+      "customerPhone": "9865127336",
+      "items": [
+        {
+          "id": "item-1793679879079",
+          "name": "கொல்லு",
+          "price": 3000,
+          "purchasePrice": 0,
+          "initialStock": 0,
+          "unit": "Bag",
+          "hsn": "07139090",
+          "godownInitialStock": {},
+          "lastStockAdjustment": {
+            "date": "2026-12-02T05:51:33.539Z",
+            "godown": "கடை / பொது இருப்பு",
+            "reason": "Physical Stock Count",
+            "oldStock": 0,
+            "newStock": 3
+          },
+          "qty": 2
+        }
+      ],
+      "subTotal": 6000,
+      "discount": 0,
+      "grandTotal": 6000,
+      "paymentStatus": "CREDIT",
+      "paidAmount": 0,
+      "paymentMode": ""
+    },
     {
       "id": "sale-1796406288741",
       "invoiceNo": "Q-21",
@@ -1290,43 +1620,6 @@
       "subTotal": 148750,
       "discount": 0,
       "grandTotal": 148750,
-      "paymentStatus": "CREDIT",
-      "paidAmount": 0,
-      "paymentMode": ""
-    },
-    {
-      "id": "sale-1796405753399",
-      "invoiceNo": "Q-20",
-      "isQSale": true,
-      "billType": "Q_SALE",
-      "date": "2026-12-04",
-      "createdAt": "2026-12-04T17:35:53.399Z",
-      "customerId": "cust-1793724859383",
-      "customerName": "T.N பாளையம் ஆறுகுட்டி",
-      "customerPhone": "9865949879",
-      "items": [
-        {
-          "id": "item-1793679670961",
-          "name": "சின்ன வெள்ளை சோளம்",
-          "price": 6000,
-          "purchasePrice": 0,
-          "initialStock": 0,
-          "unit": "Bag",
-          "hsn": "10079000",
-          "godownInitialStock": {},
-          "lastStockAdjustment": {
-            "date": "2026-11-25T16:28:11.214Z",
-            "godown": "குடோன் 1 (Godown 1)",
-            "reason": "Physical Stock Count",
-            "oldStock": 50,
-            "newStock": 0
-          },
-          "qty": 7
-        }
-      ],
-      "subTotal": 42000,
-      "discount": 0,
-      "grandTotal": 42000,
       "paymentStatus": "CREDIT",
       "paidAmount": 0,
       "paymentMode": ""
@@ -2101,29 +2394,109 @@
   ],
   "receipts": [
     {
-      "id": "rec-1796375101729",
+      "id": "rec-1797043878555",
       "type": "customer",
-      "receiptNo": "Q-8",
+      "receiptNo": "Q-30",
       "isQSale": true,
       "billType": "Q_SALE",
-      "date": "2026-12-04",
-      "createdAt": "2026-12-04T09:05:01.729Z",
-      "customerId": "cust-1793723663418",
-      "customerName": "மைலம்பாடி மணி",
-      "customerPhone": "9952259917",
+      "date": "2026-12-12",
+      "createdAt": "2026-12-12T02:51:18.555Z",
+      "customerId": "cust-1793725018165",
+      "customerName": "பருவாச்சி பெருமாள்",
+      "customerPhone": "7094853859",
+      "amount": 12000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1797008390878",
+      "type": "customer",
+      "receiptNo": "Q-29",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T16:59:50.878Z",
+      "customerId": "cust-1793724400368",
+      "customerName": "கொளத்தூர் கண்ணன்",
+      "customerPhone": "9790525181",
+      "amount": 30000,
+      "paymentMode": "GPay/UPI",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796988554748",
+      "type": "customer",
+      "receiptNo": "Q-28",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T11:29:14.748Z",
+      "customerId": "cust-1793726311526",
+      "customerName": "கொளத்தூர் கருங்களூர் சுப்பிரமணி",
+      "customerPhone": "9786775476",
+      "amount": 51500,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796986135433",
+      "type": "customer",
+      "receiptNo": "Q-27",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T10:48:55.433Z",
+      "customerId": "cust-1793724762987",
+      "customerName": "கொளத்தூர் பூரணம்",
+      "customerPhone": "9500241295",
+      "amount": 15000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796985579067",
+      "type": "customer",
+      "receiptNo": "Q-26",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T10:39:39.067Z",
+      "customerId": "cust-1793724726258",
+      "customerName": "கொளத்தூர் ராமசாமி (நாகேஷ்)",
+      "customerPhone": "9360458057",
+      "amount": 10000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796983548839",
+      "type": "customer",
+      "receiptNo": "Q-25",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T10:05:48.839Z",
+      "customerId": "cust-1793726136639",
+      "customerName": "காவேரி கிராஸ்",
+      "customerPhone": "8883626565",
       "amount": 25000,
       "paymentMode": "Cash",
       "paymentFor": "Q_SALE",
       "notes": ""
     },
     {
-      "id": "rec-1796374766271",
+      "id": "rec-1796980426147",
       "type": "customer",
-      "receiptNo": "Q-6",
+      "receiptNo": "Q-24",
       "isQSale": true,
       "billType": "Q_SALE",
-      "date": "2026-12-04",
-      "createdAt": "2026-12-04T08:59:26.271Z",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-11T09:13:46.147Z",
       "customerId": "cust-1793723745402",
       "customerName": "மைலம்பாடி ராஜா",
       "customerPhone": "9790501510",
@@ -2133,49 +2506,97 @@
       "notes": ""
     },
     {
-      "id": "rec-1796374881108",
+      "id": "rec-1796908631977",
       "type": "customer",
-      "receiptNo": "Q-7",
+      "receiptNo": "Q-23",
       "isQSale": true,
       "billType": "Q_SALE",
-      "date": "2026-12-04",
-      "createdAt": "2026-12-04T09:01:21.108Z",
-      "customerId": "cust-1793723663418",
-      "customerName": "மைலம்பாடி மணி",
-      "customerPhone": "9952259917",
-      "amount": 25000,
+      "date": "2026-12-10",
+      "createdAt": "2026-12-10T13:17:11.977Z",
+      "customerId": "cust-1793724139840",
+      "customerName": "கின்னிபாளையம் துறை",
+      "customerPhone": "9865915924",
+      "amount": 50000,
+      "paymentMode": "GPay/UPI",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796715909869",
+      "type": "customer",
+      "receiptNo": "Q-22",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-08",
+      "createdAt": "2026-12-08T07:45:09.869Z",
+      "customerId": "cust-1793723356434",
+      "customerName": "சக்தி ஊஞ்சபாளையம்",
+      "customerPhone": "9842936688",
+      "amount": 150000,
       "paymentMode": "Cash",
       "paymentFor": "Q_SALE",
       "notes": ""
     },
     {
-      "id": "rec-1796379382555",
+      "id": "rec-1796715794273",
       "type": "customer",
-      "receiptNo": "Q-10",
+      "receiptNo": "Q-21",
       "isQSale": true,
       "billType": "Q_SALE",
-      "date": "2026-12-04",
-      "createdAt": "2026-12-04T10:16:22.555Z",
-      "customerId": "cust-1793724814376",
-      "customerName": "சின்னக்கா மேட்டூர்",
-      "customerPhone": "9791036095",
-      "amount": 10000,
+      "date": "2026-12-08",
+      "createdAt": "2026-12-08T07:43:14.273Z",
+      "customerId": "cust-1793723136597",
+      "customerName": "சன் நசியனூர்",
+      "customerPhone": "9952857072",
+      "amount": 2000,
       "paymentMode": "Cash",
       "paymentFor": "Q_SALE",
       "notes": ""
     },
     {
-      "id": "rec-1796379219441",
+      "id": "rec-1796641774335",
       "type": "customer",
-      "receiptNo": "Q-9",
+      "receiptNo": "Q-20",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-07",
+      "createdAt": "2026-12-07T11:09:34.335Z",
+      "customerId": "cust-1793723533531",
+      "customerName": "கரடிவாவி ஜெகநாதன்",
+      "customerPhone": "9976198345",
+      "amount": 215000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796484056288",
+      "type": "customer",
+      "receiptNo": "Q-18",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-05",
+      "createdAt": "2026-12-05T15:20:56.288Z",
+      "customerId": "cust-1793724962321",
+      "customerName": "பெரும்தொழுவு சோளக்கடை",
+      "customerPhone": "9095474637",
+      "amount": 160000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796406376909",
+      "type": "customer",
+      "receiptNo": "Q-17",
       "isQSale": true,
       "billType": "Q_SALE",
       "date": "2026-12-04",
-      "createdAt": "2026-12-04T10:13:39.441Z",
-      "customerId": "cust-1793726136639",
-      "customerName": "காவேரி கிராஸ்",
-      "customerPhone": "8883626565",
-      "amount": 30000,
+      "createdAt": "2026-12-04T17:46:16.909Z",
+      "customerId": "cust-1793724049267",
+      "customerName": "கொளத்தூர் சௌந்தர்ராஜன்",
+      "customerPhone": "9524784595",
+      "amount": 148750,
       "paymentMode": "Cash",
       "paymentFor": "Q_SALE",
       "notes": ""
@@ -2277,17 +2698,81 @@
       "notes": ""
     },
     {
-      "id": "rec-1796406376909",
+      "id": "rec-1796379382555",
       "type": "customer",
-      "receiptNo": "Q-17",
+      "receiptNo": "Q-10",
       "isQSale": true,
       "billType": "Q_SALE",
       "date": "2026-12-04",
-      "createdAt": "2026-12-04T17:46:16.909Z",
-      "customerId": "cust-1793724049267",
-      "customerName": "கொளத்தூர் சௌந்தர்ராஜன்",
-      "customerPhone": "9524784595",
-      "amount": 148750,
+      "createdAt": "2026-12-04T10:16:22.555Z",
+      "customerId": "cust-1793724814376",
+      "customerName": "சின்னக்கா மேட்டூர்",
+      "customerPhone": "9791036095",
+      "amount": 10000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796379219441",
+      "type": "customer",
+      "receiptNo": "Q-9",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-04",
+      "createdAt": "2026-12-04T10:13:39.441Z",
+      "customerId": "cust-1793726136639",
+      "customerName": "காவேரி கிராஸ்",
+      "customerPhone": "8883626565",
+      "amount": 30000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796374881108",
+      "type": "customer",
+      "receiptNo": "Q-7",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-04",
+      "createdAt": "2026-12-04T09:01:21.108Z",
+      "customerId": "cust-1793723663418",
+      "customerName": "மைலம்பாடி மணி",
+      "customerPhone": "9952259917",
+      "amount": 25000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796374766271",
+      "type": "customer",
+      "receiptNo": "Q-6",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-04",
+      "createdAt": "2026-12-04T08:59:26.271Z",
+      "customerId": "cust-1793723745402",
+      "customerName": "மைலம்பாடி ராஜா",
+      "customerPhone": "9790501510",
+      "amount": 20000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
+      "id": "rec-1796375101729",
+      "type": "customer",
+      "receiptNo": "Q-8",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-12-04",
+      "createdAt": "2026-12-04T09:05:01.729Z",
+      "customerId": "cust-1793723663418",
+      "customerName": "மைலம்பாடி மணி",
+      "customerPhone": "9952259917",
+      "amount": 25000,
       "paymentMode": "Cash",
       "paymentFor": "Q_SALE",
       "notes": ""
@@ -2341,6 +2826,22 @@
       "notes": ""
     },
     {
+      "id": "rec-1796484536053",
+      "type": "customer",
+      "receiptNo": "Q-19",
+      "isQSale": true,
+      "billType": "Q_SALE",
+      "date": "2026-11-30",
+      "createdAt": "2026-12-05T15:28:56.053Z",
+      "customerId": "cust-1793723457908",
+      "customerName": "குருசாமி",
+      "customerPhone": "9842946954",
+      "amount": 10000,
+      "paymentMode": "Cash",
+      "paymentFor": "Q_SALE",
+      "notes": ""
+    },
+    {
       "id": "rec-1796374810665",
       "type": "customer",
       "receiptNo": "Q-6",
@@ -2375,9 +2876,9 @@
   ],
   "purchases": [
     {
-      "id": "pur-1795954119478",
+      "id": "pur-1796965813266",
       "billNo": "3",
-      "date": "2026-11-29",
+      "date": "2026-11-24",
       "supplierName": "N.A. Industries",
       "supplierPhone": "9428185985",
       "supplierGstin": "24AASFN6743R1ZA",
@@ -2388,23 +2889,24 @@
         {
           "id": "item-1793679891344",
           "name": "கம்பு",
-          "price": 2000,
+          "price": 4000,
           "purchasePrice": 0,
           "initialStock": 0,
           "unit": "Bag",
           "hsn": "10082990",
           "godownInitialStock": {},
-          "qty": 600,
+          "qty": 300,
           "godown": "கின்னிப்பாளையம்"
         }
       ],
       "subTotal": 1200000,
       "freightCharges": 0,
-      "discount": 125500,
-      "grandTotal": 1074500,
-      "paymentStatus": "UNPAID",
+      "freightStatus": "N/A",
+      "discount": 129380,
+      "grandTotal": 1070620,
+      "paymentStatus": "PAID",
       "notes": "",
-      "createdAt": "2026-11-29T12:08:39.478Z"
+      "createdAt": "2026-12-11T05:10:13.266Z"
     },
     {
       "id": "pur-1794410310076",
@@ -2467,16 +2969,16 @@
   ],
   "suppliers": [
     {
+      "id": "sup-2",
+      "name": "Murugan Grains Kangayam",
+      "phone": "9443354321"
+    },
+    {
       "id": "sup-1795953769391",
       "name": "N.A. Industries",
       "phone": "9428185985",
       "gstin": "24AASFN6743R1ZA",
       "openingBalance": 0
-    },
-    {
-      "id": "sup-2",
-      "name": "Murugan Grains Kangayam",
-      "phone": "9443354321"
     },
     {
       "id": "sup-1794410310075",
@@ -2520,16 +3022,6 @@
   "salesReturns": [],
   "expenses": [
     {
-      "id": "exp-1796108497738",
-      "date": "2026-12-01",
-      "category": "others",
-      "amount": 10000,
-      "paidTo": "TN 33 - Van 1 (General Service)",
-      "paymentMode": "Cash",
-      "notes": "General Service",
-      "createdAt": "2026-12-01T07:01:37.738Z"
-    },
-    {
       "id": "exp-1793775787661",
       "date": "2026-11-04",
       "category": "rent",
@@ -2548,6 +3040,16 @@
       "paymentMode": "Cash",
       "notes": "",
       "createdAt": "2026-11-07T10:24:58.135Z"
+    },
+    {
+      "id": "exp-1796108497738",
+      "date": "2026-12-01",
+      "category": "others",
+      "amount": 10000,
+      "paidTo": "TN 33 - Van 1 (General Service)",
+      "paymentMode": "Cash",
+      "notes": "General Service",
+      "createdAt": "2026-12-01T07:01:37.738Z"
     }
   ],
   "interestLoans": [
@@ -2709,6 +3211,45 @@
   ],
   "vehicles": [
     {
+      "id": "veh-1",
+      "vehicleNumber": "TN 33 - Van 1",
+      "vehicleName": "மண்டி வேன் 1 (Bolero / Pickup)",
+      "driverName": "சுரேஷ் (Driver)",
+      "driverPhone": "9715422499",
+      "insuranceExpiry": "",
+      "fcExpiry": "",
+      "driverDlExpiry": "",
+      "dlPhoto": "",
+      "notes": "TrackoBox GPS: Suresh Jana Ref",
+      "createdAt": "2026-11-24T10:00:00.000Z"
+    },
+    {
+      "id": "veh-2",
+      "vehicleNumber": "TN 33 - Van 2",
+      "vehicleName": "மண்டி வேன் 2 (Mandi Van)",
+      "driverName": "",
+      "driverPhone": "",
+      "insuranceExpiry": "",
+      "fcExpiry": "",
+      "driverDlExpiry": "",
+      "dlPhoto": "",
+      "notes": "TrackoBox GPS: Suresh Jana Ref",
+      "createdAt": "2026-11-24T10:00:00.000Z"
+    },
+    {
+      "id": "veh-3",
+      "vehicleNumber": "TN 33 - Lorry 3",
+      "vehicleName": "மண்டி லாரி 3 (Lorry)",
+      "driverName": "",
+      "driverPhone": "",
+      "insuranceExpiry": "",
+      "fcExpiry": "",
+      "driverDlExpiry": "",
+      "dlPhoto": "",
+      "notes": "TrackoBox GPS: Suresh Jana Ref",
+      "createdAt": "2026-11-24T10:00:00.000Z"
+    },
+    {
       "id": "veh-TN11E4339",
       "vehicleNo": "TN 11 E 4339",
       "vehicleNumber": "TN 11 E 4339",
@@ -2728,55 +3269,7 @@
           "kmRun": 0,
           "source": "TrackoBox Auto",
           "notes": "STOP - 1 days • Ottapparai",
-          "updatedAt": "2026-12-12T12:15:56.085Z"
-        },
-        {
-          "id": "dkm-2026-12-11",
-          "date": "2026-12-11",
-          "kmRun": 0.1,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 09 h 21 m • Ottapparai",
-          "updatedAt": "2026-12-11T14:32:17.756Z"
-        },
-        {
-          "id": "dkm-2026-12-10",
-          "date": "2026-12-10",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 8 days • Ottapparai",
-          "updatedAt": "2026-12-10T16:02:19.971Z"
-        },
-        {
-          "id": "dkm-2026-12-09",
-          "date": "2026-12-09",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 7 days • Ottapparai",
-          "updatedAt": "2026-12-09T16:47:37.067Z"
-        },
-        {
-          "id": "dkm-2026-12-08",
-          "date": "2026-12-08",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 6 days • Ottapparai",
-          "updatedAt": "2026-12-08T14:47:03.270Z"
-        },
-        {
-          "id": "dkm-2026-12-07",
-          "date": "2026-12-07",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 5 days • Ottapparai",
-          "updatedAt": "2026-12-07T14:21:24.098Z"
-        },
-        {
-          "id": "dkm-2026-12-06",
-          "date": "2026-12-06",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 4 days • Ottapparai",
-          "updatedAt": "2026-12-06T07:49:03.243Z"
+          "updatedAt": "2026-12-12T11:46:34.687Z"
         },
         {
           "id": "dkm-2026-12-05",
@@ -2784,7 +3277,7 @@
           "kmRun": 0,
           "source": "TrackoBox Auto",
           "notes": "STOP - 3 days • Ottapparai",
-          "updatedAt": "2026-12-05T14:34:38.975Z"
+          "updatedAt": "2026-12-05T04:46:26.494Z"
         },
         {
           "id": "dkm-2026-12-04",
@@ -2820,10 +3313,10 @@
       "trackoboxStatus": "STOP - 1 days",
       "trackoboxLocation": "Ottapparai",
       "trackoboxSpeed": 0,
-      "trackoboxLastSync": "2026-12-12T12:15:56.085Z",
+      "trackoboxLastSync": "2026-12-12T11:46:34.687Z",
       "lastSyncedDate": "2026-12-12",
       "lastSyncedTodayKm": 0,
-      "updatedAt": "2026-12-12T12:15:56.085Z"
+      "updatedAt": "2026-12-12T11:46:34.687Z"
     },
     {
       "id": "veh-TN49A5959N",
@@ -2845,63 +3338,15 @@
           "kmRun": 0,
           "source": "TrackoBox Auto",
           "notes": "STOP - 2 days • Ottapparai",
-          "updatedAt": "2026-12-12T12:15:56.085Z"
-        },
-        {
-          "id": "dkm-2026-12-11",
-          "date": "2026-12-11",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 2 days • Ottapparai",
-          "updatedAt": "2026-12-11T14:32:17.756Z"
-        },
-        {
-          "id": "dkm-2026-12-10",
-          "date": "2026-12-10",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 1 days • Ottapparai",
-          "updatedAt": "2026-12-10T16:02:19.971Z"
-        },
-        {
-          "id": "dkm-2026-12-09",
-          "date": "2026-12-09",
-          "kmRun": 0.2,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 03 h 59 m • Ottapparai",
-          "updatedAt": "2026-12-09T16:47:37.067Z"
-        },
-        {
-          "id": "dkm-2026-12-08",
-          "date": "2026-12-08",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 4 days • Ottapparai",
-          "updatedAt": "2026-12-08T14:47:03.270Z"
-        },
-        {
-          "id": "dkm-2026-12-07",
-          "date": "2026-12-07",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 3 days • Ottapparai",
-          "updatedAt": "2026-12-07T14:21:24.098Z"
-        },
-        {
-          "id": "dkm-2026-12-06",
-          "date": "2026-12-06",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 1 days • Ottapparai",
-          "updatedAt": "2026-12-06T07:49:03.243Z"
+          "updatedAt": "2026-12-12T11:46:34.687Z"
         },
         {
           "id": "dkm-2026-12-05",
           "date": "2026-12-05",
           "kmRun": 0,
           "source": "TrackoBox Auto",
-          "notes": "STOP - 1 days • Ottapparai",
-          "updatedAt": "2026-12-05T14:34:38.975Z"
+          "notes": "STOP - 20 h 05 m • Ottapparai",
+          "updatedAt": "2026-12-05T04:46:26.494Z"
         },
         {
           "id": "dkm-2026-12-04",
@@ -2937,10 +3382,10 @@
       "trackoboxStatus": "STOP - 2 days",
       "trackoboxLocation": "Ottapparai",
       "trackoboxSpeed": 0,
-      "trackoboxLastSync": "2026-12-12T12:15:56.085Z",
+      "trackoboxLastSync": "2026-12-12T11:46:34.687Z",
       "lastSyncedDate": "2026-12-12",
       "lastSyncedTodayKm": 0,
-      "updatedAt": "2026-12-12T12:15:56.085Z"
+      "updatedAt": "2026-12-12T11:46:34.687Z"
     },
     {
       "id": "veh-TN56C6327",
@@ -2959,66 +3404,18 @@
         {
           "id": "dkm-2026-12-12",
           "date": "2026-12-12",
-          "kmRun": 202.8,
+          "kmRun": 192.3,
           "source": "TrackoBox Auto",
-          "notes": "STOP - 00 h 25 m • Perundurai",
-          "updatedAt": "2026-12-12T12:15:56.085Z"
-        },
-        {
-          "id": "dkm-2026-12-11",
-          "date": "2026-12-11",
-          "kmRun": 170.7,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 00 h 05 m • Erode",
-          "updatedAt": "2026-12-11T14:32:17.756Z"
-        },
-        {
-          "id": "dkm-2026-12-10",
-          "date": "2026-12-10",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "RUN - 03 h 27 m • Perundurai",
-          "updatedAt": "2026-12-10T16:02:19.971Z"
-        },
-        {
-          "id": "dkm-2026-12-09",
-          "date": "2026-12-09",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "STOP - 03 h 45 m • Perundurai",
-          "updatedAt": "2026-12-09T16:47:37.067Z"
-        },
-        {
-          "id": "dkm-2026-12-08",
-          "date": "2026-12-08",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "RUN - 02 h 12 m • Perundurai",
-          "updatedAt": "2026-12-08T14:47:03.270Z"
-        },
-        {
-          "id": "dkm-2026-12-07",
-          "date": "2026-12-07",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "RUN - 01 h 47 m • Perundurai",
-          "updatedAt": "2026-12-07T14:21:24.098Z"
-        },
-        {
-          "id": "dkm-2026-12-06",
-          "date": "2026-12-06",
-          "kmRun": 0,
-          "source": "TrackoBox Auto",
-          "notes": "RUN - 01 h 15 m • Perundurai",
-          "updatedAt": "2026-12-06T07:49:03.243Z"
+          "notes": "RUN - 00 h 00 m • Perundurai",
+          "updatedAt": "2026-12-12T11:46:34.687Z"
         },
         {
           "id": "dkm-2026-12-05",
           "date": "2026-12-05",
           "kmRun": 0,
           "source": "TrackoBox Auto",
-          "notes": "RUN - 01 h 58 m • Perundurai",
-          "updatedAt": "2026-12-05T14:34:38.975Z"
+          "notes": "RUN - 04 h 14 m • Perundurai",
+          "updatedAt": "2026-12-05T04:46:26.494Z"
         },
         {
           "id": "dkm-2026-12-04",
@@ -3050,14 +3447,14 @@
       "serviceHistory": [],
       "notes": "TrackoBox ID: 3498",
       "createdAt": "2026-11-24T10:00:00.000Z",
-      "todayKm": 202.8,
-      "trackoboxStatus": "STOP - 00 h 25 m",
+      "todayKm": 192.3,
+      "trackoboxStatus": "RUN - 00 h 00 m",
       "trackoboxLocation": "Perundurai",
-      "trackoboxSpeed": 0,
-      "trackoboxLastSync": "2026-12-12T12:15:56.085Z",
+      "trackoboxSpeed": 56,
+      "trackoboxLastSync": "2026-12-12T11:46:34.687Z",
       "lastSyncedDate": "2026-12-12",
-      "lastSyncedTodayKm": 202.8,
-      "updatedAt": "2026-12-12T12:15:56.085Z"
+      "lastSyncedTodayKm": 192.3,
+      "updatedAt": "2026-12-12T11:46:34.687Z"
     }
   ],
   "godowns": [
@@ -3066,8 +3463,8 @@
     "வலசு"
   ],
   "deletedGodowns": [
-    "கடை / பொது இருப்பு",
     "Jk",
+    "கடை / பொது இருப்பு",
     "JK",
     "குடோன் 1 (Godown 1)"
   ],
@@ -3161,7 +3558,12 @@
     "rec-1796374365422",
     "rec-1796375032326",
     "rec-1796379449174",
-    "rec-1796379413154"
+    "rec-1796379413154",
+    "cust-1796196070471",
+    "sale-1796833738915",
+    "pur-1795954119478",
+    "sale-1796405753399",
+    "sale-1797051845001"
   ],
-  "lastUpdated": "2026-12-12T12:15:56.085Z_1jci4"
+  "lastUpdated": "2026-12-12T14:08:10.000Z_master_restored"
 }
